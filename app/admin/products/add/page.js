@@ -9,7 +9,7 @@ const AddProduct = () => {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
-  const [stock, setStock] = useState("0");
+  const [stock, setStock] = useState(false);
   const [image, setImage] = useState(null);
   const [category, setCategory] = useState("");
   const [Categories, setCategories] = useState([]);
@@ -103,15 +103,6 @@ const AddProduct = () => {
       return false;
     }
 
-    if (
-      stock.trim() === "" ||
-      !Number.isInteger(Number(stock)) ||
-      Number(stock) < 0
-    ) {
-      setFormError("موجودی باید عدد صحیح و غیرمنفی باشد");
-      return false;
-    }
-
     if (discountPrice.trim() !== "") {
       const discount = Number(discountPrice);
 
@@ -154,11 +145,8 @@ const AddProduct = () => {
 
     if (
       price.trim() === "" ||
-      stock.trim() === "" ||
       !Number.isFinite(Number(price)) ||
-      Number(price) < 0 ||
-      !Number.isFinite(Number(stock)) ||
-      Number(stock) < 0
+      Number(price) < 0
     ) {
       setFormError("قیمت و موجودی باید عددی معتبر و غیرمنفی باشند");
       return;
@@ -191,7 +179,7 @@ const AddProduct = () => {
       formData.append("saleStatus", String(saleStatus));
 
       formData.append("price", String(Number(price)));
-      formData.append("stock", String(Number(stock)));
+      formData.append("stock", String(stock));
       formData.append(
         "discountPrice",
         discountPrice.trim() === "" ? "" : String(Number(discountPrice)),
@@ -437,20 +425,21 @@ const AddProduct = () => {
                   </div>
 
                   <div className="mb-3">
-                    <label className="mb-2 block text-sm font-medium text-[var(--color-text)]">
-                      موجودی
+                    <label className="mb-2 block text-sm font-medium">
+                      وضعیت موجودی
                     </label>
 
-                    <input
-                      type="number"
-                      min="0"
-                      placeholder="0"
-                      value={stock}
-                      onChange={(e) => setStock(e.target.value)}
-                      className="input-field w-full min-w-0"
-                    />
+                    <select
+                      value={stock ? "true" : "false"}
+                      onChange={(e) => setStock(e.target.value === "true")}
+                      className="input-field w-full"
+                    >
+                      <option value="true">موجود</option>
+                      <option value="false">ناموجود</option>
+                    </select>
                   </div>
 
+                  
                   <div className="mb-3">
                     <label className="mb-2 block text-sm font-medium text-[var(--color-text)]">
                       قیمت

@@ -2,6 +2,7 @@ import React from "react";
 import ProductDetails from "@/components/home/ProductDetails";
 import ProductGallery from "@/components/home/ProductGallery";
 import RelatedProducts from "@/components/home/RelatedProducts";
+import AddToCartButton from "@/components/home/AddToCartButton";
 
 async function getProductData(id) {
   const res = await fetch(
@@ -72,12 +73,8 @@ const SingleProduct = async ({ params }) => {
                 </p>
               </div>
 
-              <button
-                type="button"
-                className="w-full rounded-lg bg-[var(--color-primary)] hover:opacity-90 text-white font-bold py-3 px-4 transition duration-200"
-              >
-                افزودن به سبد خرید
-              </button>
+             <AddToCartButton productId={product._id} />
+             
             </div>
           </div>
         </div>

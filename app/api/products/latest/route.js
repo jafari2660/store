@@ -13,7 +13,7 @@ export async function GET() {
     const products = await Product.find({
       isActive: true,
     })
-      .select("name price image category createdAt")
+      .select("name price image category createdAt stock fileTypes")
       .sort({ createdAt: -1, _id: -1 })
       .limit(12)
       .lean();

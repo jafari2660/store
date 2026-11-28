@@ -60,3 +60,42 @@ export async function PATCH(request, { params }) {
     );
   }
 }
+
+export async function DELETE(request, { params }) {
+  try {
+    const auth = await requireAdmin(request);
+
+    if (!auth.authorized) {
+      return auth.response;
+    }
+
+    await connectToDatabase();
+
+    const { id } = await params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return Response.json(
+        { message: "شناسهٔ نظر معتبر نیست" },
+        { status: 400 }
+      );
+    }
+
+    const comment = await Comment.findByIdAndDelete(id);
+
+    if (!comment) {
+      return Response.json(
+        { message: "نظر پیدا نشد" },
+        { status: 404 }
+      );
+    }
+
+    return Response.json({ message: "نظر حذف شد" });
+  } catch (error) {
+    console.error("DELETE COMMENT ERROR:", error);
+
+    return Response.json(
+      { message: "حذف نظر با خطا روبه‌رو شد" },
+      { status: 500 }
+    );
+  }
+}

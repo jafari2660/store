@@ -60,12 +60,10 @@ const ProductSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
-    stock: {
-      type: Number,
-      required: true,
-      min: 0,
-      default: 0,
-    },
+   stock: {
+  type: Boolean,
+  default: false,
+},
     price: {
       type: Number,
       required: true,

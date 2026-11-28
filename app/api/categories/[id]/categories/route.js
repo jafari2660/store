@@ -129,8 +129,8 @@ export async function GET(request, { params }) {
     };
 
     if (inStock) {
-      matchFilter.stock = { $gt: 0 };
-    }
+  matchFilter.stock = true;
+}
 
     if (fileType) {
       matchFilter.fileTypes = fileType;

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -100,7 +99,7 @@ export default function CategoryProducts({ categoryId }) {
           {
             signal: controller.signal,
             cache: "no-store",
-          }
+          },
         );
 
         const data = await response.json();
@@ -142,11 +141,9 @@ export default function CategoryProducts({ categoryId }) {
     event.preventDefault();
     setFormError("");
 
-    const min =
-      filters.minPrice === "" ? null : Number(filters.minPrice);
+    const min = filters.minPrice === "" ? null : Number(filters.minPrice);
 
-    const max =
-      filters.maxPrice === "" ? null : Number(filters.maxPrice);
+    const max = filters.maxPrice === "" ? null : Number(filters.maxPrice);
 
     if (min !== null && (!Number.isFinite(min) || min < 0)) {
       setFormError("حداقل قیمت معتبر نیست.");
@@ -182,7 +179,7 @@ export default function CategoryProducts({ categoryId }) {
       }
 
       return value !== "";
-    }
+    },
   ).length;
 
   return (
@@ -276,9 +273,7 @@ export default function CategoryProducts({ categoryId }) {
             </div>
 
             <div>
-              <p className="mb-2 text-sm font-medium">
-                محدوده قیمت (تومان)
-              </p>
+              <p className="mb-2 text-sm font-medium">محدوده قیمت (تومان)</p>
 
               <div className="grid grid-cols-2 gap-2">
                 <input
@@ -366,10 +361,7 @@ export default function CategoryProducts({ categoryId }) {
           </form>
         </aside>
 
-        <section
-          className="min-w-0 md:col-span-3"
-          aria-label="فهرست محصولات"
-        >
+        <section className="min-w-0 md:col-span-3" aria-label="فهرست محصولات">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3">
             <p className="text-sm text-[var(--color-muted)]">
               {pagination.totalItems.toLocaleString("fa-IR")} نتیجه
@@ -377,7 +369,6 @@ export default function CategoryProducts({ categoryId }) {
 
             <label className="flex items-center gap-2 text-sm">
               مرتب‌سازی:
-
               <select
                 value={sort}
                 onChange={(event) => {
@@ -486,24 +477,10 @@ export default function CategoryProducts({ categoryId }) {
               {products.map((product) => {
                 const discountPercent = calculateDiscount(
                   product.price,
-                  product.discountPrice
+                  product.discountPrice,
                 );
 
-                return (
-                  <ProductCard
-                    key={product._id}
-                    product={{
-                      ...product,
-                      price: formatPrice(product.effectivePrice),
-                      oldPrice: product.isDiscounted
-                        ? formatPrice(product.price)
-                        : null,
-                      discount: product.isDiscounted
-                        ? `${discountPercent}٪`
-                        : null,
-                    }}
-                  />
-                );
+                return <ProductCard key={product._id} product={product} />;
               })}
             </div>
           )}

@@ -33,7 +33,7 @@ const ProductDetails = ({ name, description, stock, category }) => {
         <div className="flex items-center gap-2 text-sm text-[var(--color-text)]">
           <AiOutlineShop className="text-xl text-[var(--color-primary)] shrink-0" />
           <span>
-         {stock > 0 ? `موجود ${stock} عدد` : "ناموجود"}
+         {stock ? "موجود" : "ناموجود"}
           </span>
         </div>
 

@@ -8,6 +8,8 @@ import {
   FaShieldAlt,
   FaEnvelope,
   FaLock,
+  FiEye, 
+  FiEyeOff,
 } from "react-icons/fa";
 import NoAuthWrapper from "@/components/auth/NoAuthWrapper";
 
@@ -38,6 +40,8 @@ const Register = () => {
   const [passwordOtp, setPasswordOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [step, setStep] = useState(1);
 
@@ -209,7 +213,7 @@ const Register = () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-         phone: normalizePhone(phone),
+          phone: normalizePhone(phone),
           code: passwordOtp,
           password: newPassword,
         }),
@@ -348,6 +352,8 @@ const Register = () => {
                           name="phone"
                           type="tel"
                           dir="ltr"
+                          inputMode="numeric"
+                          style={{ direction: "ltr", textAlign: "left" }}
                           placeholder="شماره موبایل"
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
@@ -513,7 +519,7 @@ const Register = () => {
                       <div className="flex h-14 items-center gap-3 rounded-full bg-[var(--color-background)] px-5 focus-within:border focus-within:border-[var(--color-primary)]">
                         <input
                           id="newPassword"
-                          type="password"
+                          type={showNewPassword ? "text" : "password"}
                           autoComplete="new-password"
                           placeholder="حداقل ۸ کاراکتر"
                           value={newPassword}
@@ -535,16 +541,32 @@ const Register = () => {
                       </label>
 
                       <div className="flex h-14 items-center gap-3 rounded-full bg-[var(--color-background)] px-5 focus-within:border focus-within:border-[var(--color-primary)]">
-                        <input
-                          id="confirmPassword"
-                          type="password"
-                          autoComplete="new-password"
-                          placeholder="رمز عبور را دوباره وارد کنید"
-                          value={confirmPassword}
-                          onChange={(e) => setConfirmPassword(e.target.value)}
-                          required
-                          className="min-w-0 flex-1 border-0 bg-transparent text-sm outline-none focus:ring-0"
-                        />
+                        <div className="relative">
+                          <input
+                            type={showPassword ? "text" : "password"}
+                            autoComplete="new-password"
+                            placeholder="رمز عبور را دوباره وارد کنید"
+                            value={confirmPassword}
+                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            required
+                            className="min-w-0 flex-1 border-0 bg-transparent text-sm outline-none focus:ring-0"
+                          />
+
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className="absolute left-5 top-1/2 -translate-y-1/2"
+                            aria-label={
+                              showPassword ? "مخفی کردن رمز" : "نمایش رمز"
+                            }
+                          >
+                            {showPassword ? (
+                              <FiEyeOff size={20} />
+                            ) : (
+                              <FiEye size={20} />
+                            )}
+                          </button>
+                        </div>
 
                         <FaLock className="h-5 w-5 text-[var(--color-muted)]" />
                       </div>

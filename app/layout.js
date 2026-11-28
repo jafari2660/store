@@ -4,6 +4,7 @@ import "./styles/global.css";
 import Script from "next/script";
 import SiteChrome from "@/components/layout/SiteChrome";
 import SessionProviderWrapper from "@/components/auth/SessionProviderWrapper";
+import { CartProvider } from "./context/ContextCart";
 
 export const metadata = {
   title: "فروشگاه من",
@@ -32,7 +33,9 @@ export default function RootLayout({ children }) {
 
       <body>
         <SessionProviderWrapper>
+          <CartProvider>
           <SiteChrome>{children}</SiteChrome>
+          </CartProvider>
         </SessionProviderWrapper>
 
         <Script

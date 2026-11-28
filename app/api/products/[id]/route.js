@@ -140,7 +140,17 @@ export async function PUT(request, { params }) {
     }
 
     const price = Number(formData.get("price"));
-    const stock = Number(formData.get("stock"));
+
+    const stockValue = formData.get("stock");
+
+    if (!["true", "false"].includes(stockValue)) {
+      return Response.json(
+        { message: "وضعیت موجودی معتبر نیست" },
+        { status: 400 },
+      );
+    }
+
+    const stock = stockValue === "true";
 
     const discountValue = formData.get("discountPrice");
 
@@ -149,12 +159,7 @@ export async function PUT(request, { params }) {
         ? null
         : Number(discountValue);
 
-    if (
-      !Number.isFinite(price) ||
-      price < 0 ||
-      !Number.isInteger(stock) ||
-      stock < 0
-    ) {
+    if ( !Number.isFinite(price) || price < 0 ) {
       return Response.json(
         { message: "قیمت یا موجودی نامعتبر است" },
         { status: 400 },

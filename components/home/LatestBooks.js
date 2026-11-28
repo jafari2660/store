@@ -104,7 +104,7 @@ const LatestBooks = () => {
             </h2>
 
             <Link
-              href="/books"
+              href="/books?type=latest"
               className="rounded-lg px-3 py-2 text-xs font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-hover)] sm:text-sm"
             >
               مشاهده همه

@@ -73,7 +73,17 @@ export async function POST(request) {
     const isActive = isActiveValue === "true";
     const saleStatus = saleStatusValue === "true";
 
-    const stock = Number(data.get("stock"));
+    const stockValue = data.get("stock");
+
+    if (!["true", "false"].includes(stockValue)) {
+      return Response.json(
+        { message: "وضعیت موجودی معتبر نیست" },
+        { status: 400 },
+      );
+    }
+
+    const stock = stockValue === "true";
+
     const price = Number(data.get("price"));
     const discountValue = data.get("discountPrice");
     const discountPrice =
@@ -224,11 +234,7 @@ export async function POST(request) {
       );
     }
     if (
-      !Number.isFinite(price) ||
-      price < 0 ||
-      !Number.isInteger(stock) ||
-      stock < 0
-    ) {
+      !Number.isFinite(price) || price < 0 ) {
       return Response.json(
         { success: false, message: "قیمت یا موجودی معتبر نیست" },
         { status: 400 },
@@ -274,7 +280,6 @@ export async function POST(request) {
       );
     }
 
-    
     const imageDir = join(process.cwd(), "public", "images", "product");
 
     await mkdir(imageDir, { recursive: true });
@@ -295,7 +300,7 @@ export async function POST(request) {
         name,
         description,
         price: Number(price),
-        stock: Number(stock),
+        stock ,
         category,
         image: `/images/product/${imageFileName}`,
         file: "",
@@ -316,31 +321,31 @@ export async function POST(request) {
 
       throw error;
     }
- } catch (error) {
-  console.error("PRODUCT CREATE ERROR:", error);
+  } catch (error) {
+    console.error("PRODUCT CREATE ERROR:", error);
 
-  if (error.name === "ValidationError") {
-    const validationErrors = Object.fromEntries(
-      Object.entries(error.errors).map(([key, value]) => [
-        key,
-        value.message,
-      ])
-    );
+    if (error.name === "ValidationError") {
+      const validationErrors = Object.fromEntries(
+        Object.entries(error.errors).map(([key, value]) => [
+          key,
+          value.message,
+        ]),
+      );
 
-    console.error("PRODUCT VALIDATION DETAILS:", validationErrors);
+      console.error("PRODUCT VALIDATION DETAILS:", validationErrors);
+
+      return Response.json(
+        {
+          message: "اطلاعات محصول معتبر نیست",
+          errors: validationErrors,
+        },
+        { status: 400 },
+      );
+    }
 
     return Response.json(
-      {
-        message: "اطلاعات محصول معتبر نیست",
-        errors: validationErrors,
-      },
-      { status: 400 }
+      { message: error.message || "خطا در ساخت محصول" },
+      { status: 500 },
     );
   }
-
-  return Response.json(
-    { message: error.message || "خطا در ساخت محصول" },
-    { status: 500 }
-  );
-}
 }

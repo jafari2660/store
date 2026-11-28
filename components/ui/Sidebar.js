@@ -14,6 +14,9 @@ import {
   FaTimes,
   FaFileAlt,
   FaImages,
+  FaCog,
+  FaCreditCard,
+  FaQuestionCircle,
 } from "react-icons/fa";
 
 const Sidebar = () => {
@@ -130,16 +133,42 @@ const Sidebar = () => {
             <FaImages />
             مدیریت اسلایدشو
           </Link>
-          
-        </nav>
 
-        <div className="mt-auto flex justify-center pb-4">
-          <img
-            className="h-20 w-20 object-contain"
-            src="/images/lego.png"
-            alt="لوگو"
-          />
-        </div>
+          <Link
+            onClick={closeSidebar}
+            className="flex items-center gap-2"
+            href="/admin/menu"
+          >
+            <FaBars />
+            مدیریت منوهای سایت
+          </Link>
+
+          <Link
+            onClick={closeSidebar}
+            className="flex items-center gap-2"
+            href="/admin/settings"
+          >
+            <FaCog />
+            مدیریت تنظیمات سایت
+          </Link>
+
+          <Link
+            onClick={closeSidebar}
+            className="flex items-center gap-2"
+            href="/admin/payments"
+          >
+            <FaCreditCard />
+            مدیریت پرداخت‌ها
+          </Link>
+          <Link
+            onClick={closeSidebar}
+            className="flex items-center gap-2"
+            href="/admin/faqs"
+          >
+            <FaQuestionCircle />
+            مدیریت سوالات متداول
+          </Link>
+        </nav>
       </aside>
     </>
   );

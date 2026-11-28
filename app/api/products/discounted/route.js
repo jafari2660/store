@@ -12,7 +12,7 @@ export async function GET() {
       discountPrice: { $gt: 0, $ne: null },
       $expr: { $lt: ["$discountPrice", "$price"] },
     })
-      .select("name price discountPrice image")
+      .select("name price discountPrice image stock fileTypes")
       .sort({ createdAt: -1 })
       .limit(12)
       .lean();

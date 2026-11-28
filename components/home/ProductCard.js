@@ -1,10 +1,76 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AiOutlineShoppingCart, AiOutlineHeart } from "react-icons/ai";
+
+import {
+  AiOutlineShoppingCart,
+  AiOutlineHeart,
+  AiFillHeart,
+} from "react-icons/ai";
 
 const ProductCard = ({ product }) => {
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [favoriteLoading, setFavoriteLoading] = useState(false);
+
+  useEffect(() => {
+    async function checkFavorite() {
+      try {
+        const res = await fetch("/api/favorites");
+
+        if (!res.ok) return;
+
+        const data = await res.json();
+
+        setIsFavorite(
+          data.favorites?.some(
+            (item) => String(item._id) === String(product._id),
+          ) || false,
+        );
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    checkFavorite();
+  }, [product._id]);
+
+  async function toggleFavorite() {
+    if (favoriteLoading) return;
+
+    setFavoriteLoading(true);
+
+    try {
+      const res = await fetch("/api/favorites", {
+        method: isFavorite ? "DELETE" : "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          productId: product._id,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (res.status === 401) {
+        window.location.href = "/auth/login";
+        return;
+      }
+
+      if (!res.ok) {
+        throw new Error(data.error || "خطا در علاقه‌مندی");
+      }
+
+      setIsFavorite(!isFavorite);
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setFavoriteLoading(false);
+    }
+  }
+
   return (
     <article
       dir="rtl"
@@ -21,10 +87,20 @@ const ProductCard = ({ product }) => {
 
         <button
           type="button"
-          aria-label="افزودن به علاقه‌مندی"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted)] shadow-sm transition-all duration-200 hover:border-[var(--color-primary)] hover:bg-[var(--color-hover)] hover:text-[var(--color-primary)]"
+          onClick={toggleFavorite}
+          disabled={favoriteLoading}
+          aria-label={isFavorite ? "حذف از علاقه‌مندی" : "افزودن به علاقه‌مندی"}
+          className={`flex h-9 w-9 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] shadow-sm transition ${
+            isFavorite
+              ? "text-red-500"
+              : "text-[var(--color-muted)] hover:text-red-500"
+          }`}
         >
-          <AiOutlineHeart size={19} />
+          {isFavorite ? (
+            <AiFillHeart size={19} />
+          ) : (
+            <AiOutlineHeart size={19} />
+          )}
         </button>
       </div>
 
@@ -45,9 +121,8 @@ const ProductCard = ({ product }) => {
           />
         </div>
 
-
         <div className="mt-2 flex items-center justify-between gap-2">
-          {product.stock > 0 ? (
+          {product.stock === true ? (
             <span className="rounded-md bg-green-50 px-2 py-1 text-xs text-green-700">
               موجود
             </span>
@@ -63,29 +138,32 @@ const ProductCard = ({ product }) => {
           )}
         </div>
 
-
         <h3 className="mt-3 min-h-12 line-clamp-2 text-sm font-medium leading-6 text-[var(--color-text)] transition-colors group-hover:text-[var(--color-primary)]">
           {product.name}
         </h3>
 
         <div className="mt-auto pt-4">
-          {product.oldPrice && product.discount && (
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="text-xs text-[var(--color-muted)] line-through">
-                {product.oldPrice}
-              </span>
+          <div dir="ltr" className="flex flex-col items-start text-left">
+            {product.discountPrice != null &&
+            Number(product.discountPrice) < Number(product.price) ? (
+              <>
+                {/* قیمت اصلی */}
 
-              <span className="rounded-md bg-[var(--color-hover)] px-2 py-1 text-xs font-medium text-[var(--color-primary)]">
-                {product.discount}
-              </span>
-            </div>
-          )}
+                <p className="text-xs text-[var(--color-muted)] line-through">
+                  {Number(product.price).toLocaleString("fa-IR")} تومان
+                </p>
 
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-[var(--color-muted)]">قیمت:</span>
-            <span className="text-sm font-bold text-[var(--color-primary)]">
-              {product.price}
-            </span>
+                {/* قیمت تخفیفی */}
+
+                <p className="mt-2 text-sm font-bold text-[var(--color-primary)]">
+                  {Number(product.discountPrice).toLocaleString("fa-IR")} تومان
+                </p>
+              </>
+            ) : (
+              <p className="text-sm font-bold text-[var(--color-primary)]">
+                {Number(product.price || 0).toLocaleString("fa-IR")} تومان
+              </p>
+            )}
           </div>
         </div>
       </Link>

@@ -13,7 +13,7 @@ export async function GET() {
     const featuredProducts = await Product.find({})
       .sort({ views: -1 })
       .limit(8)
-      .select("name price image category views")
+      .select("name price image category views stock fileTypes")
       .lean();
 
     return NextResponse.json(featuredProducts, {

@@ -2,9 +2,10 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { signIn, getSession } from "next-auth/react";
+import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { FaUser, FaPhone } from "react-icons/fa";
+import { FiEye, FiEyeOff } from "react-icons/fi";
 import NoAuthWrapper from "@/components/auth/NoAuthWrapper";
 
 const Login = () => {
@@ -16,6 +17,7 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const router = useRouter();
 
@@ -35,17 +37,10 @@ const Login = () => {
     return /^09\d{9}$/.test(normalized);
   };
 
-  const redirectAfterLogin = async () => {
-    const session = await getSession();
-
-    if (session?.user?.role === "ADMIN") {
-      router.replace("/admin");
-    } else {
-      router.replace("/");
-    }
-
-    router.refresh();
-  };
+ const redirectAfterLogin = () => {
+  router.replace("/");
+  router.refresh();
+};
 
   const handlePasswordLogin = async (e) => {
     e.preventDefault();
@@ -276,8 +271,10 @@ const Login = () => {
                       <input
                         id="identifier"
                         name="identifier"
-                        type="text"
+                        type="tel"
                         dir="ltr"
+                        inputMode="numeric"
+                        style={{ direction: "ltr", textAlign: "left" }}
                         placeholder="ایمیل یا شماره موبایل"
                         value={identifier}
                         onChange={(e) => {
@@ -307,17 +304,34 @@ const Login = () => {
                           رمز عبور
                         </label>
 
-                        <input
-                          id="loginPassword"
-                          name="password"
-                          type="password"
-                          autoComplete="current-password"
-                          value={loginPassword}
-                          onChange={(e) => setLoginPassword(e.target.value)}
-                          placeholder="رمز عبور خود را وارد کنید"
-                          required
-                          className="h-14 w-full rounded-full bg-[var(--color-background)] px-5 text-sm outline-none focus:ring-1 focus:ring-[var(--color-primary)]"
-                        />
+                        <div className="relative">
+                          <input
+                            id="loginPassword"
+                            name="password"
+                            type={showPassword ? "text" : "password"}
+                            autoComplete="current-password"
+                            value={loginPassword}
+                            onChange={(e) => setLoginPassword(e.target.value)}
+                            placeholder="رمز عبور خود را وارد کنید"
+                            required
+                            className="h-14 w-full rounded-full bg-[var(--color-background)] px-5 pl-12 text-sm outline-none focus:ring-1 focus:ring-[var(--color-primary)]"
+                          />
+
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className="absolute left-5 top-1/2 -translate-y-1/2 text-[var(--color-muted)] hover:text-[var(--color-primary)] transition-colors"
+                            aria-label={
+                              showPassword ? "مخفی کردن رمز" : "نمایش رمز"
+                            }
+                          >
+                            {showPassword ? (
+                              <FiEyeOff size={20} />
+                            ) : (
+                              <FiEye size={20} />
+                            )}
+                          </button>
+                        </div>
                       </div>
 
                       <div className="flex justify-start">

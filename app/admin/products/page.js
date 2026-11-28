@@ -471,7 +471,7 @@ const Products = () => {
                               </td>
 
                               <td className="table-cell hover:bg-[var(--color-hover)]">
-                                {toPersianDigits(product.stock)}
+                               {product.stock ? "موجود" : "ناموجود"}
                               </td>
 
                               <td className="table-cell hover:bg-[var(--color-hover)]">
