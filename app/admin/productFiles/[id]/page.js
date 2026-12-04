@@ -3,8 +3,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import Sidebar from "@/components/ui/Sidebar";
-import Header from "@/components/ui/Header";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import AuthWrapper from "@/components/auth/Auth";
 
@@ -254,16 +252,7 @@ export default function ProductFiles() {
 
   return (
     <AuthWrapper>
-      <div className="min-h-screen w-full min-w-0 overflow-x-clip">
-        <div className="flex min-h-screen w-full min-w-0 gap-4">
-          {/* سایدبار */}
-          <div className="hidden shrink-0 md:block md:w-64">
-            <Sidebar />
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <Header />
-
+     
             <main className="content min-h-screen min-w-0 p-3 sm:p-4">
               <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-sm">
                 {/* عنوان صفحه */}
@@ -293,7 +282,7 @@ export default function ProductFiles() {
                   <h3 className="mb-4 font-bold">افزودن فایل جدید</h3>
 
                   {error && (
-                    <p className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-600">
+                    <p className="mb-3 rounded-lg bg-[var(--color-hover)] p-3 text-sm text-[var(--color-primary)]">
                       {error}
                     </p>
                   )}
@@ -432,7 +421,7 @@ export default function ProductFiles() {
                   </div>
 
                   {error && (
-                    <p className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-600">
+                    <p className="mb-3 rounded-lg bg-[var(--color-hover)] p-3 text-sm text-[var(--color-primary)]">
                       {error}
                     </p>
                   )}
@@ -615,14 +604,6 @@ export default function ProductFiles() {
                 </div>
               </div>
             </main>
-          </div>
-
-          {/* سایدبار موبایل */}
-          <div className="md:hidden">
-            <Sidebar />
-          </div>
-        </div>
-      </div>
     </AuthWrapper>
   );
 }

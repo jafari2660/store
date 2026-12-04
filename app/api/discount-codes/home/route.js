@@ -5,6 +5,8 @@ import { authOptions } from "../../auth/[...nextauth]/route";
 import DiscountCode from "@/models/DiscountCode";
 import Cart from "@/models/Cart";
 import Product from "@/models/Product";
+import { isPlainObject, readText } from "@/app/lib/validation";
+
 
 export async function POST(req) {
   try {
@@ -19,7 +21,24 @@ export async function POST(req) {
       );
     }
 
-    const { code } = await req.json();
+   let body;
+
+try {
+  body = await req.json();
+} catch {
+  return NextResponse.json({ error: "بدنه درخواست معتبر نیست" }, { status: 400 });
+}
+
+if (!isPlainObject(body)) {
+  return NextResponse.json({ error: "اطلاعات ارسالی معتبر نیست" }, { status: 400 });
+}
+
+const code = readText(body.code, { min: 1, max: 40 });
+
+if (!code) {
+  return NextResponse.json({ error: "کد تخفیف معتبر نیست" }, { status: 400 });
+}
+
 
     if (!code || code.trim() === "") {
       return NextResponse.json(
@@ -29,23 +48,17 @@ export async function POST(req) {
     }
 
     const discount = await DiscountCode.findOne({
-      code: code.trim(),
-      isActive: true,
-    });
+  code: code.trim().toUpperCase(),
+  isActive: true,
+  expiresDate: { $gt: new Date() },
+});
 
-    if (!discount) {
-      return NextResponse.json(
-        { error: "کد تخفیف وارد شده معتبر نیست" },
-        { status: 400 },
-      );
-    }
-
-    if (new Date() > new Date(discount.expirationDate)) {
-      return NextResponse.json(
-        { error: "کد تخفیف وارد شده منقضی شده است" },
-        { status: 400 },
-      );
-    }
+if (!discount) {
+  return NextResponse.json(
+    { error: "کد تخفیف معتبر نیست یا تاریخ انقضای آن گذشته است" },
+    { status: 400 },
+  );
+}
 
     let cart = await Cart.findOne({ user: session.user.id }).populate(
       "items.product",

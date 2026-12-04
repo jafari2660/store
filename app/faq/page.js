@@ -49,7 +49,7 @@ export default function FAQPage() {
           <div className="h-9 w-9 animate-spin rounded-full border-4 border-[var(--color-border)] border-t-[var(--color-primary)]" />
         </div>
       ) : error ? (
-        <p className="rounded-xl border border-red-200 bg-white p-5 text-center text-sm text-red-600">
+        <p className="rounded-xl border border-[var(--color-primary-light)] bg-white p-5 text-center text-sm text-[var(--color-primary)]">
           {error}
         </p>
       ) : faqs.length === 0 ? (

@@ -123,11 +123,11 @@ const ProductCard = ({ product }) => {
 
         <div className="mt-2 flex items-center justify-between gap-2">
           {product.stock === true ? (
-            <span className="rounded-md bg-green-50 px-2 py-1 text-xs text-green-700">
+            <span className="rounded-md bg-[var(--color-hover)] px-2 py-1 text-xs text-[var(--color-primary)]">
               موجود
             </span>
           ) : (
-            <span className="rounded-md bg-red-50 px-2 py-1 text-xs text-red-700">
+            <span className="rounded-md bg-[var(--color-hover)] px-2 py-1 text-xs text-red-700">
               ناموجود
             </span>
           )}
@@ -142,29 +142,24 @@ const ProductCard = ({ product }) => {
           {product.name}
         </h3>
 
-        <div className="mt-auto pt-4">
-          <div dir="ltr" className="flex flex-col items-start text-left">
-            {product.discountPrice != null &&
-            Number(product.discountPrice) < Number(product.price) ? (
-              <>
-                {/* قیمت اصلی */}
-
-                <p className="text-xs text-[var(--color-muted)] line-through">
-                  {Number(product.price).toLocaleString("fa-IR")} تومان
-                </p>
-
-                {/* قیمت تخفیفی */}
-
-                <p className="mt-2 text-sm font-bold text-[var(--color-primary)]">
-                  {Number(product.discountPrice).toLocaleString("fa-IR")} تومان
-                </p>
-              </>
-            ) : (
-              <p className="text-sm font-bold text-[var(--color-primary)]">
-                {Number(product.price || 0).toLocaleString("fa-IR")} تومان
+       <div className="mt-2 w-full">
+  <div className="ms-auto w-fit text-left" dir="ltr">
+          {product.discountPrice && product.discountPrice < product.price ? (
+            <>
+              <p className="text-xs text-gray-400 line-through">
+                {Number(product.price).toLocaleString("fa-IR")} تومان
               </p>
-            )}
-          </div>
+
+              <p className="text-sm font-bold text-[var(--color-primary)]">
+                {Number(product.discountPrice).toLocaleString("fa-IR")} تومان
+              </p>
+            </>
+          ) : (
+            <p className="text-sm font-bold text-[var(--color-primary)]">
+              {Number(product.price).toLocaleString("fa-IR")} تومان
+            </p>
+          )}
+        </div>
         </div>
       </Link>
     </article>

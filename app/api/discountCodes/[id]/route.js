@@ -93,6 +93,13 @@ export async function PUT(request, { params }) {
       );
     }
 
+    if (parsedExpiresDate <= new Date()) {
+      return Response.json(
+        { message: "تاریخ انقضا باید در آینده باشد" },
+        { status: 400 },
+      );
+    }
+
     if (typeof isActive !== "boolean") {
       return Response.json(
         { message: "وضعیت فعال بودن نامعتبر است" },
@@ -103,7 +110,7 @@ export async function PUT(request, { params }) {
     const discountCode = await DiscountCode.findByIdAndUpdate(
       id,
       {
-       code: code.trim().toUpperCase(),
+        code: code.trim().toUpperCase(),
         percentage: numericPercentage,
         expiresDate: parsedExpiresDate,
         isActive,
@@ -121,11 +128,11 @@ export async function PUT(request, { params }) {
     return Response.json(discountCode, { status: 200 });
   } catch (error) {
     if (error.code === 11000) {
-  return Response.json(
-    { message: "این کد تخفیف قبلاً ثبت شده است." },
-    { status: 409 }
-  );
-}
+      return Response.json(
+        { message: "این کد تخفیف قبلاً ثبت شده است." },
+        { status: 409 },
+      );
+    }
     console.error("PUT discount code error:", error);
 
     return Response.json(

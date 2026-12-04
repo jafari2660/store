@@ -1,7 +1,5 @@
 "use client";
 
-import Sidebar from "@/components/ui/Sidebar";
-import Header from "@/components/ui/Header";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import GeneralError from "@/components/ui/GeneralError";
 import React, { useState, useEffect } from "react";
@@ -143,15 +141,6 @@ const ProductFiles = () => {
 
   return (
     <AuthWrapper>
-      <div className="min-h-screen w-full min-w-0 overflow-x-clip">
-        <div className="flex min-h-screen w-full min-w-0 gap-4">
-          <div className="hidden shrink-0 md:block md:w-64">
-            <Sidebar />
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <Header />
-
             <main className="content box-border min-h-screen min-w-0 p-4">
               <div className="min-w-0 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-sm">
                 <div className="border-b border-[var(--color-border)] p-3 sm:p-5">
@@ -256,13 +245,6 @@ const ProductFiles = () => {
                 )}
               </div>
             </main>
-          </div>
-
-          <div className="md:hidden">
-            <Sidebar />
-          </div>
-        </div>
-      </div>
     </AuthWrapper>
   );
 };

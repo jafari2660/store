@@ -347,7 +347,7 @@ export default function CategoryProducts({ categoryId }) {
             </div>
 
             {formError && (
-              <p role="alert" className="text-sm text-red-600">
+              <p role="alert" className="text-sm text-[var(--color-primary)]">
                 {formError}
               </p>
             )}
@@ -442,7 +442,7 @@ export default function CategoryProducts({ categoryId }) {
           ) : error ? (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 p-6 text-center"
+              className="rounded-xl border border-[var(--color-primary-light)] bg-[var(--color-hover)] p-6 text-center"
             >
               <p className="mb-3 text-sm text-red-700">{error}</p>
 

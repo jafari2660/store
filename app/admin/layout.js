@@ -1,10 +1,9 @@
 import { getServerSession } from "next-auth/next";
 import { redirect } from "next/navigation";
-
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-
 import connectToDatabase from "@/app/lib/db";
 import User from "@/models/User";
+import AdminShell from "@/components/ui/AdminShell";
 
 export default async function AdminLayout({ children }) {
   const session = await getServerSession(authOptions);
@@ -23,5 +22,5 @@ export default async function AdminLayout({ children }) {
     redirect("/unauthorize");
   }
 
-  return <>{children}</>;
+  return <AdminShell>{children}</AdminShell>;
 }

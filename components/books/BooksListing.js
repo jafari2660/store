@@ -142,7 +142,7 @@ export default function BooksListing({ type }) {
       ) : error ? (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-6 text-center"
+          className="rounded-xl border border-[var(--color-primary-light)] bg-[var(--color-hover)] p-6 text-center"
         >
           <p className="mb-3 text-sm text-red-700">
             {error}

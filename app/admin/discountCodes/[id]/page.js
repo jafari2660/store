@@ -1,6 +1,4 @@
 "use client";
-import Header from "@/components/ui/Header";
-import Sidebar from "@/components/ui/Sidebar";
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useParams } from "next/navigation";
@@ -128,24 +126,17 @@ const UpdateDiscountCodes = () => {
   }
   return (
     <AuthWrapper>
-    <div className="min-h-screen w-full min-w-0 overflow-x-clip">
-      <div className="flex min-h-screen w-full min-w-0">
-        <div className="hidden shrink-0 md:block md:w-64">
-          <Sidebar />
-        </div>
-        <div className="min-w-0 flex-1">
-          <Header />
           <main className="min-h-[80vh] min-w-0 overflow-x-auto p-2 sm:p-3 md:p-4">
             <div className="mx-auto w-full max-w-3xl min-w-0 rounded-xl border border-[var(--color-border)] p-3 shadow-sm sm:p-5 md:p-6">
               <h2 className="my-4">ویرایش کد تخفیف</h2>
               {error && (
-                <div className="mb-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                <div className="mb-3 rounded-md border border-[var(--color-primary-light)] bg-[var(--color-hover)] p-3 text-sm text-[var(--color-primary)]">
                   {error}
                 </div>
               )}
 
               {formError && (
-                <div className="mb-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
+                <div className="mb-3 rounded-md border border-[var(--color-primary-light)] bg-[var(--color-hover)] px-3 py-2 text-sm text-[var(--color-primary)]">
                   {formError}
                 </div>
               )}
@@ -219,12 +210,7 @@ const UpdateDiscountCodes = () => {
               </form>
             </div>
           </main>
-        </div>
-        <div className="md:hidden">
-          <Sidebar />
-        </div>
-      </div>
-    </div>
+   
     </AuthWrapper>
   );
 };

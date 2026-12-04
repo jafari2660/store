@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useCart } from "../context/ContextCart";
 
-
 import {
   FiShoppingBag,
   FiBookOpen,
@@ -29,26 +28,83 @@ export default function Checkout() {
   const [orderCode, setOrderCode] = useState("");
   const [orderSavings, setOrderSavings] = useState(0);
   const [orderSuccess, setOrderSuccess] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState("zarinpal");
+  const [checkoutKey, setCheckoutKey] = useState("");
+  const [downloadFiles, setDownloadFiles] = useState([]);
+  const [downloadsLoading, setDownloadsLoading] = useState(false);
+  const [downloadError, setDownloadError] = useState("");
+  const [downloadingFileId, setDownloadingFileId] = useState("");
 
-  useEffect(() => {
-  const params = new URLSearchParams(window.location.search);
-  const payment = params.get("payment");
+  async function confirmOrderAndLoadFiles(code) {
+    if (!code) {
+      throw new Error("کد سفارش دریافت نشد.");
+    }
 
-  if (payment === "success") {
-    setOrderCode(params.get("orderCode") || "");
-    setOrderSavings(Number(params.get("savings")) || 0);
-    setOrderSuccess(true);
-    clearCart();
-
-    window.history.replaceState({}, "", "/checkout");
-  } else if (payment === "failed") {
-    setOrderError(
-      "پرداخت کامل نشد. سبد خرید شما حفظ شده است؛ دوباره تلاش کنید."
+    const response = await fetch(
+      `/api/orders/${encodeURIComponent(code)}/downloads`,
+      { cache: "no-store" },
     );
 
-    window.history.replaceState({}, "", "/checkout");
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "تأیید سفارش ناموفق بود.");
+    }
+
+    setOrderCode(data.orderCode);
+    setOrderSavings(Number(data.orderSavings) || 0);
+    setDownloadFiles(Array.isArray(data.files) ? data.files : []);
+    setOrderSuccess(true);
+
+    await clearCart();
   }
-}, []);
+
+  useEffect(() => {
+    setCheckoutKey(crypto.randomUUID());
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function checkPaymentResult() {
+      const params = new URLSearchParams(window.location.search);
+      const payment = params.get("payment");
+      const code = params.get("orderCode");
+
+      if (payment === "success" && code) {
+        setDownloadsLoading(true);
+        setOrderError("");
+
+        try {
+          await confirmOrderAndLoadFiles(code);
+
+          if (!cancelled) {
+            window.history.replaceState({}, "", "/checkout");
+          }
+        } catch (error) {
+          if (!cancelled) {
+            setOrderError(error.message || "بررسی سفارش ناموفق بود.");
+          }
+        } finally {
+          if (!cancelled) {
+            setDownloadsLoading(false);
+          }
+        }
+      } else if (payment === "failed" && !cancelled) {
+        setOrderError(
+          "پرداخت کامل نشد. سبد خرید شما حفظ شده است؛ دوباره تلاش کنید.",
+        );
+
+        window.history.replaceState({}, "", "/checkout");
+      }
+    }
+
+    checkPaymentResult();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const items = cart?.items || [];
 
@@ -84,19 +140,29 @@ export default function Checkout() {
   const payableAmount = Math.max(0, productsFinalPrice - appliedDiscount);
 
   // ثبت سفارش
-   async function handleOrderSubmit() {
+  async function handleOrderSubmit() {
     if (loading || items.length === 0) return;
+
+    if (!checkoutKey) {
+      setOrderError("لطفاً چند لحظه صبر کنید و دوباره تلاش کنید.");
+      return;
+    }
 
     setLoading(true);
     setOrderError("");
 
     try {
-      const res = await fetch("/api/payment/zarinpal/request", {
+      const endpoint =
+        paymentMethod === "wallet"
+          ? "/api/payment/wallet"
+          : "/api/payment/zarinpal/request";
+
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({}),
+        body: JSON.stringify({ checkoutKey }),
       });
 
       const data = await res.json();
@@ -112,16 +178,39 @@ export default function Checkout() {
         return;
       }
 
-      setOrderCode(data.orderCode || "");
-      setOrderSavings(Number(data.orderSavings) || 0);
-      await clearCart();
-      setOrderSuccess(true);
+      await confirmOrderAndLoadFiles(data.orderCode);
     } catch (error) {
       setOrderError(
         error.message || "ارتباط با سرور برقرار نشد. دوباره تلاش کنید.",
       );
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleDownload(file) {
+    if (downloadingFileId) return;
+
+    setDownloadingFileId(file.fileId);
+    setDownloadError("");
+
+    try {
+      const response = await fetch(
+        `/api/download-link/${encodeURIComponent(file.productId)}/${encodeURIComponent(file.fileId)}`,
+        { method: "POST" },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "ساخت لینک دانلود ناموفق بود.");
+      }
+
+      window.location.assign(data.url);
+    } catch (error) {
+      setDownloadError(error.message || "دانلود فایل ناموفق بود.");
+    } finally {
+      setDownloadingFileId("");
     }
   }
 
@@ -213,8 +302,8 @@ export default function Checkout() {
         className="flex min-h-screen items-center justify-center bg-[var(--color-background)] px-4 py-12"
       >
         <div className="w-full max-w-md rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center shadow-xl">
-          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-green-100">
-            <FiCheckCircle className="text-5xl text-green-600" />
+          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-[var(--color-hover)]">
+            <FiCheckCircle className="text-5xl text-[var(--color-primary)]" />
           </div>
 
           <h2 className="mb-3 text-2xl font-extrabold text-[var(--color-text)]">
@@ -240,14 +329,65 @@ export default function Checkout() {
             </p>
           </div>
 
+<div className="mt-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] p-4 text-right">
+  <h3 className="font-bold text-[var(--color-text)]">
+    فایل‌های سفارش شما
+  </h3>
+
+  {downloadsLoading ? (
+    <p className="mt-3 text-sm text-[var(--color-muted)]">
+      در حال دریافت فایل‌ها...
+    </p>
+  ) : downloadFiles.length === 0 ? (
+    <p className="mt-3 text-sm text-[var(--color-muted)]">
+      فایلی برای دانلود در این سفارش پیدا نشد.
+    </p>
+  ) : (
+    <ul className="mt-3 space-y-3">
+      {downloadFiles.map((file) => (
+        <li
+          key={file.fileId}
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--color-border)] p-3"
+        >
+          <div>
+            <p className="font-semibold text-[var(--color-text)]">
+              {file.title}
+            </p>
+            <p className="mt-1 text-xs text-[var(--color-muted)]">
+              {file.productName} · {String(file.extension).toUpperCase()}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleDownload(file)}
+            disabled={Boolean(downloadingFileId)}
+            className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {downloadingFileId === file.fileId
+              ? "در حال آماده‌سازی..."
+              : "دانلود فایل"}
+          </button>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  {downloadError && (
+    <p className="mt-3 text-sm text-[var(--color-primary)]" role="alert">
+      {downloadError}
+    </p>
+  )}
+</div>
+
           {/* سود خرید */}
 
-          <div className="mb-5 rounded-xl bg-green-50 p-4">
-            <p className="text-sm font-semibold text-green-700">
+          <div className="mb-5 rounded-xl bg-[var(--color-hover)] p-4">
+            <p className="text-sm font-semibold text-[var(--color-primary)]">
               مجموع سود شما از این خرید
             </p>
 
-            <p className="mt-2 text-xl font-bold text-green-700">
+            <p className="mt-2 text-xl font-bold text-[var(--color-primary)]">
               {orderSavings.toLocaleString("fa-IR")} تومان
             </p>
           </div>
@@ -361,7 +501,7 @@ export default function Checkout() {
 
         {/* خطای ثبت سفارش */}
         {orderError && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+          <div className="mb-6 rounded-xl border border-[var(--color-primary-light)] bg-[var(--color-hover)] px-4 py-3 text-sm text-[var(--color-primary)]">
             {orderError}
           </div>
         )}
@@ -496,7 +636,7 @@ export default function Checkout() {
               )}
 
               {discountSuccess && (
-                <p className="mt-3 text-sm text-green-600">{discountSuccess}</p>
+                <p className="mt-3 text-sm text-[var(--color-primary)]">{discountSuccess}</p>
               )}
             </div>
 
@@ -544,42 +684,42 @@ export default function Checkout() {
               </span>
             </div>
 
-{productsDiscount > 0 && (
-  <div className="mt-4 flex items-center justify-between gap-3 text-sm">
-    <span className="text-green-600">تخفیف محصولات</span>
-    <span className="font-semibold text-green-600">
-      {productsDiscount.toLocaleString("fa-IR")} تومان
-    </span>
-  </div>
-)}
+            {productsDiscount > 0 && (
+              <div className="mt-4 flex items-center justify-between gap-3 text-sm">
+                <span className="text-[var(--color-primary)]">تخفیف محصولات</span>
+                <span className="font-semibold text-[var(--color-primary)]">
+                  {productsDiscount.toLocaleString("fa-IR")} تومان
+                </span>
+              </div>
+            )}
 
             {appliedDiscount > 0 && (
               <div className="mt-4 flex items-center justify-between gap-3 text-sm">
-                <span className="text-green-600">تخفیف کد تخفیف</span>
+                <span className="text-[var(--color-primary)]">تخفیف کد تخفیف</span>
 
-                <span className="font-semibold text-green-600">
+                <span className="font-semibold text-[var(--color-primary)]">
                   {appliedDiscount.toLocaleString("fa-IR")} تومان
                 </span>
               </div>
             )}
 
             {appliedDiscountCode && (
-  <div className="mt-3 flex items-center justify-between gap-3 text-sm">
-    <span className="text-[var(--color-muted)]">
-      کد تخفیف اعمال‌شده
-    </span>
-    <span className="font-semibold text-[var(--color-primary)]">
-      {appliedDiscountCode}
-    </span>
-  </div>
-)}
+              <div className="mt-3 flex items-center justify-between gap-3 text-sm">
+                <span className="text-[var(--color-muted)]">
+                  کد تخفیف اعمال‌شده
+                </span>
+                <span className="font-semibold text-[var(--color-primary)]">
+                  {appliedDiscountCode}
+                </span>
+              </div>
+            )}
 
-            <div className="mt-5 flex items-center justify-between gap-3 rounded-xl bg-green-50 p-4">
-              <span className="text-sm font-bold text-green-700">
+            <div className="mt-5 flex items-center justify-between gap-3 rounded-xl bg-[var(--color-hover)] p-4">
+              <span className="text-sm font-bold text-[var(--color-primary)]">
                 مجموع سود شما از خرید
               </span>
 
-              <span className="text-sm font-bold text-green-700">
+              <span className="text-sm font-bold text-[var(--color-primary)]">
                 {(productsDiscount + appliedDiscount).toLocaleString("fa-IR")}{" "}
                 تومان
               </span>
@@ -599,6 +739,34 @@ export default function Checkout() {
 
                 <span className="text-xs text-[var(--color-muted)]">تومان</span>
               </div>
+            </div>
+
+            <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-sm">
+              <h2 className="mb-4 font-bold text-[var(--color-text)]">
+                روش پرداخت
+              </h2>
+
+              <label className="mb-3 flex cursor-pointer items-center gap-3 rounded-xl border border-[var(--color-border)] p-4">
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value="zarinpal"
+                  checked={paymentMethod === "zarinpal"}
+                  onChange={() => setPaymentMethod("zarinpal")}
+                />
+                <span>پرداخت آنلاین از درگاه زرین‌پال</span>
+              </label>
+
+              <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-[var(--color-border)] p-4">
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value="wallet"
+                  checked={paymentMethod === "wallet"}
+                  onChange={() => setPaymentMethod("wallet")}
+                />
+                <span>پرداخت از کیف پول</span>
+              </label>
             </div>
 
             <button

@@ -151,7 +151,7 @@ export default function FavoritesPage() {
 
                 <button
                   onClick={() => removeFavorite(product._id)}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-red-50 py-2 text-sm text-red-600"
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--color-hover)] py-2 text-sm text-[var(--color-primary)]"
                 >
                   <AiFillHeart />
                   حذف از علاقه‌مندی

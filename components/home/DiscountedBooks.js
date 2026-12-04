@@ -4,8 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import ProductCard from "./ProductCard";
 
-const formatPrice = (price) =>
-  new Intl.NumberFormat("fa-IR").format(price);
+const formatPrice = (price) => new Intl.NumberFormat("fa-IR").format(price);
 
 const DiscountedBooks = () => {
   const carouselRef = useRef(null);
@@ -90,16 +89,17 @@ const DiscountedBooks = () => {
   }
 
   const discountedProducts = products.map((product) => {
-    const discountPercent = Math.round(
-      ((product.price - product.discountPrice) / product.price) * 100
-    );
+    const discountPercent =
+      product.price > 0 && product.discountPrice > 0
+        ? Math.round(
+            ((product.price - product.discountPrice) / product.price) * 100,
+          )
+        : 0;
 
     return {
       ...product,
       href: "/books",
-      oldPrice: formatPrice(product.price),
-      price: formatPrice(product.discountPrice),
-      discount: `${formatPrice(discountPercent)}٪`,
+      discount: discountPercent,
     };
   });
 
@@ -107,7 +107,6 @@ const DiscountedBooks = () => {
     <section className="mb-4 w-full px-3" dir="rtl">
       <div className="container mx-auto">
         <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3 shadow-sm sm:p-4">
-
           <div className="mb-5 flex items-center justify-between">
             <h2 className="border-r-4 border-[var(--color-primary)] pr-3 text-base font-bold text-[var(--color-text)] sm:text-lg">
               کتاب‌های تخفیف دار
@@ -122,22 +121,14 @@ const DiscountedBooks = () => {
           </div>
 
           <div className="relative px-1" dir="ltr">
-            <div
-              ref={carouselRef}
-              className="owl-carousel owl-theme"
-            >
+            <div ref={carouselRef} className="owl-carousel owl-theme">
               {discountedProducts.map((product) => (
-                <div
-                  key={product._id}
-                  className="px-1"
-                  dir="rtl"
-                >
+                <div key={product._id} className="px-1" dir="rtl">
                   <ProductCard product={product} />
                 </div>
               ))}
             </div>
           </div>
-
         </div>
       </div>
     </section>

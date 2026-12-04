@@ -3,9 +3,6 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-
-import Sidebar from "@/components/ui/Sidebar";
-import Header from "@/components/ui/Header";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import AuthWrapper from "@/components/auth/Auth";
 
@@ -90,14 +87,6 @@ export default function AddSlidePage() {
 
   return (
     <AuthWrapper>
-      <div className="flex min-h-screen bg-gray-100">
-        <div className="hidden md:block w-64 shrink-0">
-          <Sidebar />
-        </div>
-
-        <div className="flex-1 min-w-0">
-          <Header />
-
           <main className="p-4 md:p-6">
             <h1 className="text-xl font-bold mb-6">افزودن اسلاید جدید</h1>
 
@@ -106,7 +95,7 @@ export default function AddSlidePage() {
               className="bg-white rounded-lg shadow p-5 max-w-3xl space-y-5"
             >
               {error && (
-                <div className="bg-red-100 text-red-700 p-3 rounded">
+                <div className="bg-[var(--color-hover)] text-red-700 p-3 rounded">
                   {error}
                 </div>
               )}
@@ -203,8 +192,6 @@ export default function AddSlidePage() {
               </div>
             </form>
           </main>
-        </div>
-      </div>
     </AuthWrapper>
   );
 }

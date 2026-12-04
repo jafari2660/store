@@ -118,8 +118,8 @@ body {
   border-radius: 8px;
   color: var(--color-text);
   text-decoration: none;
-  font-size: 13px;
-  padding: 9px 14px;
+  font-size: 14px;
+  padding: 6px 14px;
   transition:
     background-color 0.2s ease,
     color 0.2s ease;
@@ -388,4 +388,9 @@ button {
     max-width: 100%;
     flex-wrap: wrap;
   }
+}
+
+.admin-shell,
+.admin-shell * {
+  font-family: Vazirmatn, sans-serif !important;
 }

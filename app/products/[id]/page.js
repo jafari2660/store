@@ -3,13 +3,13 @@ import ProductDetails from "@/components/home/ProductDetails";
 import ProductGallery from "@/components/home/ProductGallery";
 import RelatedProducts from "@/components/home/RelatedProducts";
 import AddToCartButton from "@/components/home/AddToCartButton";
+import ProductComments from "@/components/home/ProductComments";
 
 async function getProductData(id) {
   const res = await fetch(
     `${process.env.NEXTAUTH_URL || "http://localhost:3000"}/api/products/home/${id}`,
     {
-      next: { revalidate: 60 },
-      cache: "force-cache",
+     cache: "no-store",
     },
   );
 
@@ -79,9 +79,10 @@ const SingleProduct = async ({ params }) => {
           </div>
         </div>
 
-        <div className="mt-8">
-          <RelatedProducts categoryId={product.category._id} />
-        </div>
+        <div className="mt-8 space-y-8">
+  <ProductComments productId={product._id} />
+  <RelatedProducts categoryId={product.category._id} />
+</div>
       </div>
     </main>
   );

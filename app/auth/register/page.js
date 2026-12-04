@@ -8,9 +8,12 @@ import {
   FaShieldAlt,
   FaEnvelope,
   FaLock,
-  FiEye, 
-  FiEyeOff,
 } from "react-icons/fa";
+
+import {
+  FiEye,
+  FiEyeOff,
+} from "react-icons/fi";
 import NoAuthWrapper from "@/components/auth/NoAuthWrapper";
 
 function normalizePhone(value) {
@@ -42,6 +45,7 @@ const Register = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
 
   const [step, setStep] = useState(1);
 
@@ -273,7 +277,7 @@ const Register = () => {
                   {error && (
                     <div
                       role="alert"
-                      className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
+                      className="mb-5 rounded-xl border border-[var(--color-primary-light)] bg-[var(--color-hover)] px-4 py-3 text-sm text-[var(--color-primary)]"
                     >
                       {error}
                     </div>
@@ -282,7 +286,7 @@ const Register = () => {
                   {success && (
                     <div
                       role="status"
-                      className="mb-5 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+                      className="mb-5 rounded-xl border border-green-200 bg-[var(--color-hover)] px-4 py-3 text-sm text-[var(--color-primary)]"
                     >
                       {success}
                     </div>
@@ -302,13 +306,14 @@ const Register = () => {
                           id="name"
                           name="name"
                           type="text"
+                          dir="rtl"
+                          style={{ direction: "rtl", textAlign: "right" }}
                           placeholder="نام و نام خانوادگی"
                           value={name}
                           onChange={(e) => setName(e.target.value)}
                           required
                           className="min-w-0 flex-1 border-0 bg-transparent text-sm text-[var(--color-text)] outline-none placeholder:text-[var(--color-muted)] focus:border-0 focus:ring-0"
                         />
-
                         <FaUser className="h-6 w-6 shrink-0 text-[var(--color-muted)]" />
                       </div>
                     </div>
@@ -327,6 +332,7 @@ const Register = () => {
                           name="email"
                           type="email"
                           dir="ltr"
+                          style={{ direction: "ltr", textAlign: "left" }}
                           placeholder="example@gmail.com"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
@@ -411,7 +417,7 @@ const Register = () => {
                   {error && (
                     <div
                       role="alert"
-                      className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
+                      className="mb-5 rounded-xl border border-[var(--color-primary-light)] bg-[var(--color-hover)] px-4 py-3 text-sm text-[var(--color-primary)]"
                     >
                       {error}
                     </div>
@@ -420,7 +426,7 @@ const Register = () => {
                   {success && (
                     <div
                       role="status"
-                      className="mb-5 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+                      className="mb-5 rounded-xl border border-green-200 bg-[var(--color-hover)] px-4 py-3 text-sm text-[var(--color-primary)]"
                     >
                       {success}
                     </div>
@@ -443,13 +449,14 @@ const Register = () => {
                           inputMode="numeric"
                           maxLength={6}
                           dir="ltr"
+                          style={{ direction: "ltr", textAlign: "left" }}
                           placeholder="کد تأیید ۶ رقمی"
                           value={otp}
                           onChange={(e) =>
                             setOtp(e.target.value.replace(/\D/g, ""))
                           }
                           required
-                          className="min-w-0 flex-1 border-0 bg-transparent text-sm text-[var(--color-text)] outline-none placeholder:text-[var(--color-muted)] focus:border-0 focus:ring-0"
+                          className="min-w-0 flex-1 border-0 bg-transparent text-left text-sm text-[var(--color-text)] outline-none placeholder:text-[var(--color-muted)] focus:border-0 focus:ring-0"
                         />
 
                         <FaShieldAlt className="h-6 w-6 shrink-0 text-[var(--color-muted)]" />
@@ -492,7 +499,7 @@ const Register = () => {
                   {error && (
                     <div
                       role="alert"
-                      className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
+                      className="mb-5 rounded-xl border border-[var(--color-primary-light)] bg-[var(--color-hover)] px-4 py-3 text-sm text-[var(--color-primary)]"
                     >
                       {error}
                     </div>
@@ -501,7 +508,7 @@ const Register = () => {
                   {success && (
                     <div
                       role="status"
-                      className="mb-5 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+                      className="mb-5 rounded-xl border border-green-200 bg-[var(--color-hover)] px-4 py-3 text-sm text-[var(--color-primary)]"
                     >
                       {success}
                     </div>
@@ -520,12 +527,14 @@ const Register = () => {
                         <input
                           id="newPassword"
                           type={showNewPassword ? "text" : "password"}
+                          dir="ltr"
+                          style={{ direction: "ltr", textAlign: "left" }}
                           autoComplete="new-password"
                           placeholder="حداقل ۸ کاراکتر"
                           value={newPassword}
                           onChange={(e) => setNewPassword(e.target.value)}
                           required
-                          className="min-w-0 flex-1 border-0 bg-transparent text-sm outline-none focus:ring-0"
+                          className="min-w-0 flex-1 border-0 bg-transparent text-left text-sm outline-none focus:ring-0"
                         />
 
                         <FaLock className="h-5 w-5 text-[var(--color-muted)]" />
@@ -543,24 +552,27 @@ const Register = () => {
                       <div className="flex h-14 items-center gap-3 rounded-full bg-[var(--color-background)] px-5 focus-within:border focus-within:border-[var(--color-primary)]">
                         <div className="relative">
                           <input
-                            type={showPassword ? "text" : "password"}
+                            id="confirmPassword"
+                            type={showConfirmPassword ? "text" : "password"}
+                            dir="ltr"
+                            style={{ direction: "ltr", textAlign: "left" }}
                             autoComplete="new-password"
                             placeholder="رمز عبور را دوباره وارد کنید"
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
                             required
-                            className="min-w-0 flex-1 border-0 bg-transparent text-sm outline-none focus:ring-0"
+                            className="min-w-0 flex-1 border-0 bg-transparent text-left text-sm outline-none focus:ring-0"
                           />
 
                           <button
                             type="button"
-                            onClick={() => setShowPassword(!showPassword)}
+                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                             className="absolute left-5 top-1/2 -translate-y-1/2"
                             aria-label={
-                              showPassword ? "مخفی کردن رمز" : "نمایش رمز"
+                              showConfirmPassword ? "مخفی کردن رمز" : "نمایش رمز"
                             }
                           >
-                            {showPassword ? (
+                            {showConfirmPassword ? (
                               <FiEyeOff size={20} />
                             ) : (
                               <FiEye size={20} />
@@ -587,13 +599,14 @@ const Register = () => {
                           inputMode="numeric"
                           maxLength={6}
                           dir="ltr"
+                          style={{ direction: "ltr", textAlign: "left" }}
                           placeholder="کد ۶ رقمی"
                           value={passwordOtp}
                           onChange={(e) =>
                             setPasswordOtp(e.target.value.replace(/\D/g, ""))
                           }
                           required
-                          className="min-w-0 flex-1 border-0 bg-transparent text-sm outline-none focus:ring-0"
+                          className="min-w-0 flex-1 border-0 bg-transparent text-left text-sm outline-none focus:ring-0"
                         />
 
                         <FaShieldAlt className="h-5 w-5 text-[var(--color-muted)]" />
@@ -629,7 +642,7 @@ const Register = () => {
             >
               <div className="w-full max-w-md text-center">
                 <div className="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-[var(--color-background)]">
-                  <FaShieldAlt className="h-12 w-12 text-green-600" />
+                  <FaShieldAlt className="h-12 w-12 text-[var(--color-primary)]" />
                 </div>
 
                 <h1 className="text-2xl font-extrabold text-[var(--color-text)]">

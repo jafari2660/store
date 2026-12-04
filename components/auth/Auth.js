@@ -2,6 +2,8 @@
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import React, { useEffect } from "react";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
+
 
 export default function AuthWrapper({ children }) {
   const { data: session, status } = useSession();
@@ -13,9 +15,9 @@ export default function AuthWrapper({ children }) {
     }
   }, [status, router]);
 
-  if (status === "loading") {
-    return <div>درحال بارگذاری...</div>;
-  }
+ if (status === "loading") {
+  return <LoadingSpinner />;
+}
 
   if (status === "authenticated") {
     return <>{children}</>;

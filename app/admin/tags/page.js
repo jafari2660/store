@@ -2,8 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import Sidebar from "@/components/ui/Sidebar";
-import Header from "@/components/ui/Header";
 import Pagination from "@/components/ui/Pagination";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import GeneralError from "@/components/ui/GeneralError";
@@ -85,17 +83,7 @@ const TagsPage = () => {
 
   return (
     <AuthWrapper>
-    <div className="min-h-screen w-full min-w-0">
-      <div className="flex min-h-screen w-full min-w-0">
-       
-        <div className="hidden md:block md:w-64 md:shrink-0">
-          <Sidebar />
-        </div>
-
-       
-        <div className="min-w-0 w-full flex-1">
-          <Header />
-
+    
           <main className="min-w-0 p-2 sm:p-3 md:p-4">
             <div className="content min-w-0 overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-sm">
               {/* عنوان و دکمه افزودن */}
@@ -215,14 +203,6 @@ const TagsPage = () => {
               )}
             </div>
           </main>
-        </div>
-
-       
-        <div className="md:hidden">
-          <Sidebar />
-        </div>
-      </div>
-    </div>
     </AuthWrapper>
   );
 };

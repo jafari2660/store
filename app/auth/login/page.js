@@ -234,7 +234,7 @@ const Login = () => {
                 {error && (
                   <div
                     role="alert"
-                    className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
+                    className="mb-5 rounded-xl border border-[var(--color-primary-light)] bg-[var(--color-hover)] px-4 py-3 text-sm text-[var(--color-primary)]"
                   >
                     {error}
                   </div>
@@ -243,7 +243,7 @@ const Login = () => {
                 {success && (
                   <div
                     role="status"
-                    className="mb-5 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+                    className="mb-5 rounded-xl border border-green-200 bg-[var(--color-hover)] px-4 py-3 text-sm text-[var(--color-primary)]"
                   >
                     {success}
                   </div>
@@ -305,17 +305,23 @@ const Login = () => {
                         </label>
 
                         <div className="relative">
-                          <input
-                            id="loginPassword"
-                            name="password"
-                            type={showPassword ? "text" : "password"}
-                            autoComplete="current-password"
-                            value={loginPassword}
-                            onChange={(e) => setLoginPassword(e.target.value)}
-                            placeholder="رمز عبور خود را وارد کنید"
-                            required
-                            className="h-14 w-full rounded-full bg-[var(--color-background)] px-5 pl-12 text-sm outline-none focus:ring-1 focus:ring-[var(--color-primary)]"
-                          />
+                         <input
+  id="loginPassword"
+  name="password"
+  type={showPassword ? "text" : "password"}
+  dir="ltr"
+  style={{
+    direction: "ltr",
+    textAlign: "left",
+    unicodeBidi: "plaintext",
+  }}
+  autoComplete="current-password"
+  value={loginPassword}
+  onChange={(e) => setLoginPassword(e.target.value)}
+  placeholder="رمز عبور خود را وارد کنید"
+  required
+  className="h-14 w-full rounded-full bg-[var(--color-background)] px-5 pl-12 text-left text-sm outline-none focus:ring-1 focus:ring-[var(--color-primary)]"
+/>
 
                           <button
                             type="button"

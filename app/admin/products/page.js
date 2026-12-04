@@ -1,29 +1,74 @@
 "use client";
 
-import Sidebar from "@/components/ui/Sidebar";
-import Header from "@/components/ui/Header";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
-import GeneralError from "@/components/ui/GeneralError";
-import { AiOutlineEdit, AiOutlineDelete, AiOutlinePlus } from "react-icons/ai";
-import React, { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import Pagination from "@/components/ui/Pagination";
-import { toPersianDigits, formatPrice } from "@/app/lib/numberUtils";
-import AuthWrapper from "@/components/auth/Auth";
+import {
+  AiOutlineDelete,
+  AiOutlineEdit,
+  AiOutlinePlus,
+} from "react-icons/ai";
 
-const Products = () => {
+import AuthWrapper from "@/components/auth/Auth";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import Pagination from "@/components/ui/Pagination";
+import { formatPrice, toPersianDigits } from "@/app/lib/numberUtils";
+
+const ITEMS_PER_PAGE = 8;
+
+function getFilePeople(files, field) {
+  return [
+    ...new Set(
+      (files || [])
+        .map((file) => file?.[field]?.trim())
+        .filter(Boolean),
+    ),
+  ];
+}
+
+function formatFileTypes(fileTypes) {
+  const labels = {
+    PDF: "PDF",
+    DOCX: "Word",
+    AUDIO: "کتاب صوتی",
+    ZIP: "ZIP",
+    RAR: "RAR",
+  };
+
+  return Array.isArray(fileTypes)
+    ? fileTypes.map((type) => labels[type] || type).join("، ") || "—"
+    : "—";
+}
+
+function DetailItem({ label, children }) {
+  return (
+    <div className="min-w-0 rounded-lg border border-[var(--color-border)] p-3">
+      <dt className="text-xs text-[var(--color-muted)]">{label}</dt>
+      <dd className="mt-1 break-words text-sm text-[var(--color-text)]">
+        {children || "—"}
+      </dd>
+    </div>
+  );
+}
+
+export default function ProductsPage() {
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [expandedCells, setExpandedCells] = useState({});
-  const [currentPage, setCurrentPage] = useState(1);
   const [productFiles, setProductFiles] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [filesLoading, setFilesLoading] = useState(false);
+  const [error, setError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
-  const itemsPerPage = 8;
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const [detailsProduct, setDetailsProduct] = useState(null);
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    const fetchProducts = async () => {
+    let isMounted = true;
+
+    async function fetchProducts() {
       setLoading(true);
+      setError("");
 
       try {
         const response = await fetch("/api/products");
@@ -33,87 +78,97 @@ const Products = () => {
         }
 
         const data = await response.json();
-        setProducts(data);
-      } catch (error) {
-        setError(error.message);
+
+        if (isMounted) {
+          setProducts(Array.isArray(data) ? data : []);
+        }
+      } catch (fetchError) {
+        if (isMounted) {
+          setError(fetchError.message || "مشکل در دریافت محصولات");
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
-    };
+    }
 
     fetchProducts();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   useEffect(() => {
-    if (!products.length) {
-      setProductFiles({});
-      return;
-    }
+    let isMounted = true;
 
-    const fetchProductFiles = async () => {
+    async function fetchAllProductFiles() {
+      if (products.length === 0) {
+        setProductFiles({});
+        setFilesLoading(false);
+        return;
+      }
+
+      setFilesLoading(true);
+
       try {
         const results = await Promise.all(
           products.map(async (product) => {
-            const response = await fetch(`/api/productFiles/${product._id}`);
+            try {
+              const response = await fetch(
+                `/api/productFiles/${product._id}`,
+              );
 
-            if (!response.ok) return [product._id, []];
+              if (!response.ok) {
+                return [product._id, []];
+              }
 
-            const data = await response.json();
-
-            return [product._id, Array.isArray(data) ? data : []];
+              const data = await response.json();
+              return [product._id, Array.isArray(data) ? data : []];
+            } catch {
+              return [product._id, []];
+            }
           }),
         );
 
-        setProductFiles(Object.fromEntries(results));
-      } catch (error) {
-        console.error("خطا در دریافت فایل‌های محصولات:", error);
+        if (isMounted) {
+          setProductFiles(Object.fromEntries(results));
+        }
+      } finally {
+        if (isMounted) {
+          setFilesLoading(false);
+        }
       }
-    };
+    }
 
-    fetchProductFiles();
+    fetchAllProductFiles();
+
+    return () => {
+      isMounted = false;
+    };
   }, [products]);
 
-  const handleDelete = async (id) => {
-    try {
-      const response = await fetch(`/api/products/${id}`, {
-        method: "DELETE",
-      });
-
-      if (!response.ok) {
-        throw new Error("مشکلی در حذف محصول پیش آمد");
-      }
-
-      setProducts((prev) => prev.filter((product) => product._id !== id));
-    } catch (error) {
-      setError(error.message);
-    }
-  };
-
-  const getFilePeople = (files, field) => {
-    return [
-      ...new Set(
-        (files || []).map((file) => file[field]?.trim()).filter(Boolean),
-      ),
-    ];
-  };
+  const normalizedSearch = searchTerm.trim().toLowerCase();
 
   const filteredProducts = products.filter((product) => {
-    const search = searchTerm.trim().toLowerCase();
+    if (!normalizedSearch) return true;
+
     const files = productFiles[product._id] || [];
+
+    const tagNames = Array.isArray(product.tags)
+      ? product.tags.map((tag) =>
+          typeof tag === "object" && tag !== null ? tag.name : tag,
+        )
+      : [];
 
     const searchableValues = [
       product.name,
       product.description,
       product.file,
       product.category?.name,
-      product.fileTypes,
-
-      ...(Array.isArray(product.tags)
-        ? product.tags.map((tag) =>
-            typeof tag === "object" && tag !== null ? tag.name : tag,
-          )
-        : []),
-
+      ...(Array.isArray(product.fileTypes) ? product.fileTypes : []),
+      ...tagNames,
       ...files.flatMap((file) => [
         file.title,
         file.originalName,
@@ -127,15 +182,15 @@ const Products = () => {
     return searchableValues.some((value) =>
       String(value ?? "")
         .toLowerCase()
-        .includes(search),
+        .includes(normalizedSearch),
     );
   });
 
-  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+  const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
 
   const currentProducts = filteredProducts.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage,
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE,
   );
 
   useEffect(() => {
@@ -144,399 +199,404 @@ const Products = () => {
     }
   }, [currentPage, totalPages]);
 
+  async function confirmDelete() {
+    if (!pendingDelete) return;
+
+    setDeleting(true);
+    setError("");
+
+    try {
+      const response = await fetch(
+        `/api/products/${pendingDelete._id}`,
+        { method: "DELETE" },
+      );
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(data.message || "حذف محصول انجام نشد");
+      }
+
+      setProducts((current) =>
+        current.filter((product) => product._id !== pendingDelete._id),
+      );
+
+      setPendingDelete(null);
+
+      if (detailsProduct?._id === pendingDelete._id) {
+        setDetailsProduct(null);
+      }
+    } catch (deleteError) {
+      setError(deleteError.message || "مشکلی در حذف محصول پیش آمد");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  const detailsFiles = detailsProduct
+    ? productFiles[detailsProduct._id] || []
+    : [];
+
+  const authors = getFilePeople(detailsFiles, "author");
+  const translators = getFilePeople(detailsFiles, "translator");
+  const speakers = getFilePeople(detailsFiles, "speaker");
+
   return (
     <AuthWrapper>
-      <div className="min-h-screen w-full min-w-0 overflow-x-clip">
-        <div className="flex min-h-screen w-full min-w-0 gap-4">
-          <div className="hidden shrink-0 md:block md:w-64">
-            <Sidebar />
+      <main className="min-h-screen min-w-0 p-3 sm:p-5">
+        <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-sm">
+          <div className="flex flex-col gap-3 border-b border-[var(--color-border)] p-3 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <h1 className="text-base font-bold text-[var(--color-text)] sm:text-lg">
+              مدیریت محصولات
+            </h1>
+
+            <Link
+              href="/admin/products/add"
+              className="inline-flex w-fit items-center justify-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm text-white transition hover:opacity-90"
+            >
+              <AiOutlinePlus aria-hidden="true" />
+              افزودن محصول
+            </Link>
           </div>
 
-          <div className="min-w-0 flex-1">
-            <Header />
+          <div className="border-b border-[var(--color-border)] p-3 sm:p-5">
+            <label htmlFor="product-search" className="sr-only">
+              جست‌وجوی محصولات
+            </label>
 
-            <main className="content box-border min-h-screen min-w-0 p-4">
-              <div className="min-w-0 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-sm">
-                <div className="flex flex-col gap-3 border-b border-[var(--color-border)] p-3 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-                  <h4 className="font-bold text-[var(--color-text)]">
-                    مدیریت محصولات
-                  </h4>
+            <input
+              id="product-search"
+              type="search"
+              value={searchTerm}
+              onChange={(event) => {
+                setSearchTerm(event.target.value);
+                setCurrentPage(1);
+              }}
+              placeholder="جست‌وجو بر اساس نام، نویسنده، مترجم یا گوینده..."
+              className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 py-3 text-right text-[var(--color-text)] outline-none transition focus:border-[var(--color-primary)] sm:max-w-lg"
+            />
+          </div>
 
-                  <Link
-                    href="/admin/products/add"
-                    className="btn-custom-add w-fit"
-                  >
-                    <AiOutlinePlus />
-                    افزودن
-                  </Link>
-                </div>
+          {error && (
+            <p
+              role="alert"
+              className="m-3 rounded-lg border border-[var(--color-primary-light)] bg-[var(--color-hover)] p-3 text-sm text-[var(--color-text)] sm:m-5"
+            >
+              {error}
+            </p>
+          )}
 
-                <div className="border-b border-[var(--color-border)] p-3 sm:p-5">
-                  <input
-                    type="text"
-                    value={searchTerm}
-                    onChange={(e) => {
-                      setSearchTerm(e.target.value);
-                      setCurrentPage(1);
-                    }}
-                    placeholder="جست‌وجوی نام، نویسنده، مترجم یا گوینده..."
-                    aria-label="جست‌وجوی محصولات"
-                    className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 py-3 text-right text-[var(--color-text)] outline-none transition focus:border-blue-500 sm:max-w-md"
-                  />
-                </div>
+          {loading ? (
+            <LoadingSpinner />
+          ) : (
+            <div className="w-full min-w-0 overflow-x-auto">
+              <table className="w-full min-w-[760px] border-collapse text-right">
+                <thead>
+                  <tr className="bg-[var(--color-background)] text-sm text-[var(--color-muted)]">
+                    <th scope="col" className="border-b border-[var(--color-border)] p-3 text-center font-semibold">
+                      شناسه
+                    </th>
+                    <th scope="col" className="border-b border-[var(--color-border)] p-3 text-center font-semibold">
+                      تصویر
+                    </th>
+                    <th scope="col" className="border-b border-[var(--color-border)] p-3 text-center font-semibold">
+                      نام
+                    </th>
+                    <th scope="col" className="border-b border-[var(--color-border)] p-3 text-center font-semibold">
+                      نویسنده
+                    </th>
+                    <th scope="col" className="border-b border-[var(--color-border)] p-3 text-center font-semibold">
+                      وضعیت
+                    </th>
+                    <th scope="col" className="border-b border-[var(--color-border)] p-3 text-center font-semibold">
+                      قیمت
+                    </th>
+                    <th scope="col" className="border-b border-[var(--color-border)] p-3 text-center font-semibold">
+                      عملیات
+                    </th>
+                  </tr>
+                </thead>
 
-                <div className="w-full min-w-0 overflow-x-auto lg:overflow-x-hidden">
-                  {error && <GeneralError error={error} />}
+                <tbody className="divide-y divide-[var(--color-border)]">
+                  {currentProducts.map((product, index) => {
+                    const files = productFiles[product._id] || [];
+                    const productAuthors = getFilePeople(files, "author");
+                    const rowNumber =
+                      (currentPage - 1) * ITEMS_PER_PAGE + index + 1;
 
-                  {loading ? (
-                    <LoadingSpinner />
-                  ) : (
-                    <table className="w-full min-w-[1300px] border-collapse text-right lg:min-w-0 lg:table-fixed">
-                      <thead>
-                        <tr className="bg-[var(--color-background)] text-sm text-[var(--color-muted)]">
-                          <th className="table-header-cell">شناسه</th>
-                          <th className="table-header-cell">نام</th>
-                          <th className="table-header-cell">نویسنده</th>
-                          <th className="table-header-cell">مترجم</th>
-                          <th className="table-header-cell">گوینده</th>
-                          <th className="table-header-cell">توضیحات</th>
-                          <th className="table-header-cell">فایل های محصول</th>
-                          <th className="table-header-cell">تصویر</th>
-                          <th className="table-header-cell">دسته بندی</th>
-                          <th className="table-header-cell">برچسب ها</th>
-                          <th className="table-header-cell">نوع فایل</th>
-                          <th className="table-header-cell">وضعیت</th>
-                          <th className="table-header-cell">وضعیت فروش</th>
-                          <th className="table-header-cell">موجودی</th>
-                          <th className="table-header-cell">قیمت</th>
-                          <th className="table-header-cell">قیمت تخفیفی</th>
-                          <th className="table-header-cell">عملیات</th>
-                        </tr>
-                      </thead>
+                    return (
+                      <tr
+                        key={product._id}
+                        className="align-middle transition-colors hover:bg-[var(--color-hover)]"
+                      >
+                        <td className="p-3 text-center text-sm text-[var(--color-text)]">
+                          {toPersianDigits(rowNumber)}
+                        </td>
 
-                      <tbody className="divide-y divide-[var(--color-border)]">
-                        {currentProducts.map((product, index) => {
-                          const files = productFiles[product._id] || [];
+                        <td className="p-3 text-center">
+                          {product.image ? (
+                            <img
+                              src={product.image}
+                              alt={`تصویر ${product.name || "محصول"}`}
+                              loading="lazy"
+                              className="mx-auto h-12 w-12 rounded-lg border border-[var(--color-border)] object-cover"
+                            />
+                          ) : (
+                            <span className="text-sm text-[var(--color-muted)]">
+                              بدون تصویر
+                            </span>
+                          )}
+                        </td>
 
-                          const authors = getFilePeople(files, "author");
-                          const translators = getFilePeople(
-                            files,
-                            "translator",
-                          );
-                          const speakers = getFilePeople(files, "speaker");
+                        <td className="max-w-56 p-3 text-center text-sm text-[var(--color-text)]">
+                          <span className="line-clamp-2">
+                            {product.name || "—"}
+                          </span>
+                        </td>
 
-                          return (
-                            <tr
-                              key={product._id || index}
-                              className="transition-colors duration-200"
+                        <td className="max-w-48 p-3 text-center text-sm text-[var(--color-text)]">
+                          <span className="line-clamp-2">
+                            {productAuthors.length
+                              ? productAuthors.join("، ")
+                              : "نامشخص"}
+                          </span>
+                        </td>
+
+                        <td className="p-3 text-center text-sm text-[var(--color-text)]">
+                          {product.isActive ? "فعال" : "غیرفعال"}
+                        </td>
+
+                        <td className="whitespace-nowrap p-3 text-center text-sm text-[var(--color-text)]">
+                          {toPersianDigits(formatPrice(product.price))} تومان
+                        </td>
+
+                        <td className="p-3">
+                          <div className="flex flex-wrap items-center justify-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setDetailsProduct(product)}
+                              className="rounded-lg border border-[var(--color-primary)] px-3 py-1.5 text-sm text-[var(--color-primary)] transition hover:bg-[var(--color-hover)]"
                             >
-                              <td className="table-cell hover:bg-[var(--color-hover)]">
-                                {toPersianDigits(
-                                  (currentPage - 1) * itemsPerPage + index + 1,
-                                )}
-                              </td>
+                              جزئیات
+                            </button>
 
-                              <td
-                                className={`table-cell cursor-pointer hover:bg-[var(--color-hover)] ${
-                                  expandedCells[`${product._id}-name`]
-                                    ? "description-expanded"
-                                    : ""
-                                }`}
-                                onClick={() =>
-                                  setExpandedCells((prev) => ({
-                                    ...prev,
-                                    [`${product._id}-name`]:
-                                      !prev[`${product._id}-name`],
-                                  }))
-                                }
-                              >
-                                {product.name}
-                              </td>
+                            <Link
+                              href={`/admin/products/${product._id}`}
+                              className="inline-flex items-center justify-center rounded-lg border border-[var(--color-primary)] p-2 text-[var(--color-primary)] transition hover:bg-[var(--color-hover)]"
+                              title="ویرایش محصول"
+                              aria-label={`ویرایش ${product.name}`}
+                            >
+                              <AiOutlineEdit size={18} aria-hidden="true" />
+                            </Link>
 
-                              {/* نویسنده */}
-                              <td
-                                className={`table-cell cursor-pointer hover:bg-[var(--color-hover)] ${
-                                  expandedCells[`${product._id}-author`]
-                                    ? "description-expanded"
-                                    : ""
-                                }`}
-                                onClick={() =>
-                                  setExpandedCells((prev) => ({
-                                    ...prev,
-                                    [`${product._id}-author`]:
-                                      !prev[`${product._id}-author`],
-                                  }))
-                                }
-                                title="برای نمایش کامل متن کلیک کنید"
-                              >
-                                {authors.length > 0 ? (
-                                  <div className="flex flex-col gap-1">
-                                    {authors.map((author) => (
-                                      <span key={author}>{author}</span>
-                                    ))}
-                                  </div>
-                                ) : (
-                                  "نامشخص"
-                                )}
-                              </td>
+                            <button
+                              type="button"
+                              onClick={() => setPendingDelete(product)}
+                              className="inline-flex items-center justify-center rounded-lg border border-[var(--color-border)] p-2 text-[var(--color-text)] transition hover:border-[var(--color-primary)] hover:bg-[var(--color-hover)]"
+                              title="حذف محصول"
+                              aria-label={`حذف ${product.name}`}
+                            >
+                              <AiOutlineDelete size={18} aria-hidden="true" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
 
-                              {/* مترجم */}
-                              <td
-                                className={`table-cell cursor-pointer hover:bg-[var(--color-hover)] ${
-                                  expandedCells[`${product._id}-translator`]
-                                    ? "description-expanded"
-                                    : ""
-                                }`}
-                                onClick={() =>
-                                  setExpandedCells((prev) => ({
-                                    ...prev,
-                                    [`${product._id}-translator`]:
-                                      !prev[`${product._id}-translator`],
-                                  }))
-                                }
-                                title="برای نمایش کامل نام مترجم کلیک کنید"
-                              >
-                                {translators.length > 0 ? (
-                                  <div className="flex flex-col gap-1">
-                                    {translators.map((translator) => (
-                                      <span key={translator}>{translator}</span>
-                                    ))}
-                                  </div>
-                                ) : (
-                                  "بدون مترجم"
-                                )}
-                              </td>
-
-                              {/* گوینده */}
-                              <td
-                                className={`table-cell cursor-pointer hover:bg-[var(--color-hover)] ${
-                                  expandedCells[`${product._id}-speaker`]
-                                    ? "description-expanded"
-                                    : ""
-                                }`}
-                                onClick={() =>
-                                  setExpandedCells((prev) => ({
-                                    ...prev,
-                                    [`${product._id}-speaker`]:
-                                      !prev[`${product._id}-speaker`],
-                                  }))
-                                }
-                                title="برای نمایش کامل متن کلیک کنید"
-                              >
-                                {speakers.length > 0 ? (
-                                  <div className="flex flex-col gap-1">
-                                    {speakers.map((speaker) => (
-                                      <span key={speaker}>{speaker}</span>
-                                    ))}
-                                  </div>
-                                ) : (
-                                  "بدون گوینده"
-                                )}
-                              </td>
-
-                              <td
-                                className={`table-cell cursor-pointer hover:bg-[var(--color-hover)] ${
-                                  expandedCells[`${product._id}-description`]
-                                    ? "description-expanded"
-                                    : ""
-                                }`}
-                                onClick={() =>
-                                  setExpandedCells((prev) => ({
-                                    ...prev,
-                                    [`${product._id}-description`]:
-                                      !prev[`${product._id}-description`],
-                                  }))
-                                }
-                                title="برای نمایش کامل توضیحات کلیک کنید"
-                              >
-                                {product.description || "بدون توضیحات"}
-                              </td>
-
-                              <td
-                                className={`table-cell cursor-pointer hover:bg-[var(--color-hover)] ${
-                                  expandedCells[`${product._id}-file`]
-                                    ? "description-expanded"
-                                    : ""
-                                }`}
-                                onClick={() =>
-                                  setExpandedCells((prev) => ({
-                                    ...prev,
-                                    [`${product._id}-file`]:
-                                      !prev[`${product._id}-file`],
-                                  }))
-                                }
-                                title="برای نمایش کامل فایل کلیک کنید"
-                              >
-                                {files.length > 0 ? (
-                                  <div className="flex flex-col gap-1">
-                                    {files.map((file) => (
-                                      <span
-                                        key={file._id}
-                                        className="text-xs break-all"
-                                      >
-                                        {file.title || file.originalName}
-                                      </span>
-                                    ))}
-                                  </div>
-                                ) : (
-                                  "بدون فایل"
-                                )}
-                              </td>
-
-                              <td className="table-cell hover:bg-[var(--color-hover)]">
-                                <img
-                                  src={product.image}
-                                  alt={product.name}
-                                  className="h-16 w-16 rounded-md object-cover"
-                                />
-                              </td>
-
-                              <td
-                                className={`table-cell cursor-pointer hover:bg-[var(--color-hover)] ${
-                                  expandedCells[`${product._id}-category`]
-                                    ? "description-expanded"
-                                    : ""
-                                }`}
-                                onClick={() =>
-                                  setExpandedCells((prev) => ({
-                                    ...prev,
-                                    [`${product._id}-category`]:
-                                      !prev[`${product._id}-category`],
-                                  }))
-                                }
-                                title="برای نمایش کامل دسته‌بندی کلیک کنید"
-                              >
-                                {product.category?.name || "بدون دسته بندی"}
-                              </td>
-
-                              <td
-                                className="table-cell cursor-pointer hover:bg-[var(--color-hover)] align-top"
-                                onClick={() =>
-                                  setExpandedCells((prev) => ({
-                                    ...prev,
-                                    [`${product._id}-tags`]:
-                                      !prev[`${product._id}-tags`],
-                                  }))
-                                }
-                                title="برای نمایش کامل برچسب‌ها کلیک کنید"
-                              >
-                                <div
-                                  className={`min-w-0 w-full ${
-                                    expandedCells[`${product._id}-tags`]
-                                      ? "whitespace-normal break-words"
-                                      : "overflow-hidden text-ellipsis whitespace-nowrap"
-                                  }`}
-                                >
-                                  {Array.isArray(product.tags) &&
-                                  product.tags.length > 0
-                                    ? product.tags
-                                        .map((tag) =>
-                                          typeof tag === "object" &&
-                                          tag !== null
-                                            ? tag.name
-                                            : tag,
-                                        )
-                                        .join("، ")
-                                    : "بدون برچسب"}
-                                </div>
-                              </td>
-
-                              <td className="table-cell w-12">
-                                {Array.isArray(product.fileTypes) &&
-                                product.fileTypes.length > 0
-                                  ? product.fileTypes
-                                      .map((type) => {
-                                        const labels = {
-                                          PDF: "PDF",
-                                          DOCX: "Word",
-                                          AUDIO: "کتاب صوتی",
-                                          ZIP: "ZIP",
-                                          RAR: "RAR",
-                                        };
-
-                                        return labels[type] || type;
-                                      })
-                                      .join("، ")
-                                  : "نامشخص"}
-                              </td>
-
-                              <td className="table-cell hover:bg-[var(--color-hover)]">
-                                {product.isActive === true ? "فعال" : "غیرفعال"}
-                              </td>
-
-                              <td className="table-cell hover:bg-[var(--color-hover)]">
-                                {product.saleStatus === true
-                                  ? "فعال"
-                                  : "غیرفعال"}
-                              </td>
-
-                              <td className="table-cell hover:bg-[var(--color-hover)]">
-                               {product.stock ? "موجود" : "ناموجود"}
-                              </td>
-
-                              <td className="table-cell hover:bg-[var(--color-hover)]">
-                                {toPersianDigits(formatPrice(product.price))}
-                              </td>
-
-                              <td className="table-cell hover:bg-[var(--color-hover)]">
-                                {product.discountPrice != null &&
-                                product.discountPrice !== ""
-                                  ? toPersianDigits(
-                                      formatPrice(product.discountPrice),
-                                    )
-                                  : "بدون تخفیف"}
-                              </td>
-
-                              <td className="py-2 break-word">
-                                <div className="flex gap-2">
-                                  <Link
-                                    href={`/admin/products/${product._id}`}
-                                    className="btn-custom-edit"
-                                    title="ویرایش"
-                                  >
-                                    <AiOutlineEdit size={18} />
-                                  </Link>
-
-                                  <button
-                                    type="button"
-                                    onClick={() => handleDelete(product._id)}
-                                    className="btn-custom-delete"
-                                    title="حذف"
-                                  >
-                                    <AiOutlineDelete size={18} />
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
+                  {currentProducts.length === 0 && (
+                    <tr>
+                      <td
+                        colSpan={7}
+                        className="p-8 text-center text-sm text-[var(--color-muted)]"
+                      >
+                        {searchTerm.trim()
+                          ? "محصولی با این عبارت پیدا نشد."
+                          : "هنوز محصولی ثبت نشده است."}
+                      </td>
+                    </tr>
                   )}
-                </div>
+                </tbody>
+              </table>
+            </div>
+          )}
 
-                {!loading && (
-                  <div className="min-w-0 px-2 py-3">
-                    <Pagination
-                      currentPage={currentPage}
-                      totalPages={totalPages}
-                      totalItems={filteredProducts.length}
-                      itemsPerPage={itemsPerPage}
-                      onPageChange={setCurrentPage}
-                    />
+          {!loading && filteredProducts.length > 0 && (
+            <div className="min-w-0 overflow-x-auto border-t border-[var(--color-border)] px-2 py-3">
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={filteredProducts.length}
+                itemsPerPage={ITEMS_PER_PAGE}
+                onPageChange={setCurrentPage}
+              />
+            </div>
+          )}
+        </section>
+
+        {detailsProduct && (
+          <div
+            className="fixed inset-0 z-[90] flex items-center justify-center bg-[var(--color-text)]/40 p-3 sm:p-6"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) {
+                setDetailsProduct(null);
+              }
+            }}
+          >
+            <section
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="product-details-title"
+              className="max-h-[90dvh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 text-[var(--color-text)] shadow-xl sm:p-6"
+            >
+              <div className="flex items-start justify-between gap-3 border-b border-[var(--color-border)] pb-4">
+                <h2
+                  id="product-details-title"
+                  className="text-lg font-bold"
+                >
+                  جزئیات محصول: {detailsProduct.name}
+                </h2>
+
+                <button
+                  type="button"
+                  onClick={() => setDetailsProduct(null)}
+                  className="rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-sm hover:bg-[var(--color-hover)]"
+                >
+                  بستن
+                </button>
+              </div>
+
+              {detailsProduct.image && (
+                <img
+                  src={detailsProduct.image}
+                  alt={`تصویر ${detailsProduct.name || "محصول"}`}
+                  className="mt-4 h-40 w-40 rounded-xl border border-[var(--color-border)] object-cover"
+                />
+              )}
+
+              <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <DetailItem label="شناسهٔ داخلی">
+                  <span dir="ltr">{detailsProduct._id}</span>
+                </DetailItem>
+
+                <DetailItem label="وضعیت">
+                  {detailsProduct.isActive ? "فعال" : "غیرفعال"}
+                </DetailItem>
+
+                <DetailItem label="نام">{detailsProduct.name}</DetailItem>
+
+                <DetailItem label="دسته‌بندی">
+                  {detailsProduct.category?.name ||
+                    detailsProduct.category ||
+                    "—"}
+                </DetailItem>
+
+                <DetailItem label="نویسنده">
+                  {authors.length ? authors.join("، ") : "نامشخص"}
+                </DetailItem>
+
+                <DetailItem label="مترجم">
+                  {translators.length ? translators.join("، ") : "بدون مترجم"}
+                </DetailItem>
+
+                <DetailItem label="گوینده">
+                  {speakers.length ? speakers.join("، ") : "بدون گوینده"}
+                </DetailItem>
+
+                <DetailItem label="قیمت">
+                  {toPersianDigits(formatPrice(detailsProduct.price))} تومان
+                </DetailItem>
+
+                <DetailItem label="قیمت تخفیفی">
+                  {detailsProduct.discountPrice == null
+                    ? "بدون تخفیف"
+                    : `${toPersianDigits(
+                        formatPrice(detailsProduct.discountPrice),
+                      )} تومان`}
+                </DetailItem>
+
+                <DetailItem label="وضعیت فروش">
+                  {detailsProduct.saleStatus ? "فعال" : "غیرفعال"}
+                </DetailItem>
+
+                <DetailItem label="موجودی">
+                  {detailsProduct.stock ? "موجود" : "ناموجود"}
+                </DetailItem>
+
+                <DetailItem label="نوع فایل">
+                  {formatFileTypes(detailsProduct.fileTypes)}
+                </DetailItem>
+
+                <DetailItem label="برچسب‌ها">
+                  {Array.isArray(detailsProduct.tags)
+                    ? detailsProduct.tags
+                        .map((tag) =>
+                          typeof tag === "object" && tag !== null
+                            ? tag.name
+                            : tag,
+                        )
+                        .join("، ") || "بدون برچسب"
+                    : "بدون برچسب"}
+                </DetailItem>
+
+                <DetailItem label="تعداد بازدید">
+                  {toPersianDigits(detailsProduct.views ?? 0)}
+                </DetailItem>
+              </dl>
+
+              <div className="mt-4 rounded-lg border border-[var(--color-border)] p-3">
+                <h3 className="text-sm font-semibold">توضیحات</h3>
+                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-[var(--color-text)]">
+                  {detailsProduct.description || "توضیحی ثبت نشده است."}
+                </p>
+              </div>
+
+              <div className="mt-5 border-t border-[var(--color-border)] pt-4">
+                <h3 className="font-bold">فایل‌های محصول</h3>
+
+                {filesLoading ? (
+                  <p className="mt-3 text-sm text-[var(--color-muted)]">
+                    در حال دریافت فایل‌ها…
+                  </p>
+                ) : detailsFiles.length > 0 ? (
+                  <div className="mt-3 space-y-2">
+                    {detailsFiles.map((file) => (
+                      <article
+                        key={file._id}
+                        className="rounded-lg border border-[var(--color-border)] p-3 text-sm"
+                      >
+                        <p className="font-semibold">
+                          {file.title || file.originalName}
+                        </p>
+
+                        <p className="mt-1 break-words text-[var(--color-muted)]">
+                          نویسنده: {file.author || "—"} | مترجم:{" "}
+                          {file.translator || "—"} | گوینده:{" "}
+                          {file.speaker || "—"}
+                        </p>
+
+                        <p className="mt-1 break-all text-[var(--color-muted)]">
+                          نام فایل: {file.originalName || "—"}
+                        </p>
+
+                        <p className="mt-1 text-[var(--color-muted)]">
+                          پسوند: {file.extension || "—"} | اندازه:{" "}
+                          {toPersianDigits(file.size ?? "—")}
+                        </p>
+                      </article>
+                    ))}
                   </div>
+                ) : (
+                  <p className="mt-3 text-sm text-[var(--color-muted)]">
+                    برای این محصول فایلی ثبت نشده است.
+                  </p>
                 )}
               </div>
-            </main>
+            </section>
           </div>
+        )}
 
-          <div className="md:hidden">
-            <Sidebar />
-          </div>
-        </div>
-      </div>
+      </main>
     </AuthWrapper>
   );
-};
-
-export default Products;
+}

@@ -19,7 +19,7 @@ import {
 const statusStyles = {
   "در انتظار": {
     icon: FiClock,
-    color: "text-amber-600",
+    color: "text-[var(--color-primary)]",
     background: "bg-amber-500/10",
   },
   "در حال پردازش": {
@@ -29,12 +29,12 @@ const statusStyles = {
   },
   "تکمیل شده": {
     icon: FiCheckCircle,
-    color: "text-green-600",
+    color: "text-[var(--color-primary)]",
     background: "bg-green-500/10",
   },
   "لغو شده": {
     icon: FiXCircle,
-    color: "text-red-600",
+    color: "text-[var(--color-primary)]",
     background: "bg-red-500/10",
   },
 };
@@ -292,7 +292,7 @@ const MyOrder = () => {
                               <p className="text-xs text-[var(--color-muted)]">
                                 تخفیف محصولات
                               </p>
-                              <p className="mt-1 text-sm font-semibold text-green-600">
+                              <p className="mt-1 text-sm font-semibold text-[var(--color-primary)]">
                                 {formatPrice(order.productsDiscount)} تومان
                               </p>
                             </div>
@@ -301,7 +301,7 @@ const MyOrder = () => {
                               <p className="text-xs text-[var(--color-muted)]">
                                 تخفیف کد تخفیف
                               </p>
-                              <p className="mt-1 text-sm font-semibold text-green-600">
+                              <p className="mt-1 text-sm font-semibold text-[var(--color-primary)]">
                                 {formatPrice(order.discountPrice)} تومان
                               </p>
                             </div>

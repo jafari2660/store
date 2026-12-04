@@ -1,8 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
-import Header from "@/components/ui/Header";
-import Sidebar from "@/components/ui/Sidebar";
+import { useEffect, useMemo, useState } from "react";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import GeneralError from "@/components/ui/GeneralError";
 import AuthWrapper from "@/components/auth/Auth";
@@ -89,6 +87,7 @@ function buildChartData(sales, range) {
     }
 
     const bucket = bucketMap.get(key);
+
     if (bucket) {
       bucket.amount += Number(order.finalPrice || 0);
     }
@@ -106,7 +105,7 @@ function getStats(sales, startDate, endDate) {
   return {
     amount: matchingSales.reduce(
       (total, order) => total + Number(order.finalPrice || 0),
-      0
+      0,
     ),
     count: matchingSales.length,
   };
@@ -119,6 +118,8 @@ export default function AdminDashboard() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    let isMounted = true;
+
     async function fetchSales() {
       try {
         const response = await fetch("/api/admin/sales");
@@ -128,29 +129,41 @@ export default function AdminDashboard() {
           throw new Error(data.message || "دریافت آمار فروش ناموفق بود");
         }
 
-        setSales(Array.isArray(data) ? data : []);
-      } catch (err) {
-        setError(err);
+        if (isMounted) {
+          setSales(Array.isArray(data) ? data : []);
+        }
+      } catch (requestError) {
+        if (isMounted) {
+          setError(requestError);
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     }
 
     fetchSales();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const chartData = useMemo(
     () => buildChartData(sales, range),
-    [sales, range]
+    [sales, range],
   );
 
   const stats = useMemo(() => {
     const now = new Date();
+
     const todayStart = new Date(
       now.getFullYear(),
       now.getMonth(),
-      now.getDate()
+      now.getDate(),
     );
+
     const tomorrowStart = new Date(todayStart);
     tomorrowStart.setDate(tomorrowStart.getDate() + 1);
 
@@ -168,125 +181,113 @@ export default function AdminDashboard() {
 
   return (
     <AuthWrapper>
-      <div className="min-w-0 flex-1 px-1 sm:px-2 md:px-3">
-        <div className="flex min-h-screen w-full">
-          <div className="hidden md:block md:w-64 md:shrink-0">
-            <Sidebar />
-          </div>
+      <main
+        dir="rtl"
+        className="min-h-[calc(100vh-4rem)] min-w-0 w-full bg-[var(--color-background)] p-3 text-[var(--color-text)] sm:p-5 md:p-6"
+      >
+        <div className="mx-auto w-full max-w-7xl rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3 shadow-sm sm:p-4 md:p-6">
+          <h1 className="mb-5 text-lg font-bold sm:text-xl">آمار فروش</h1>
 
-          <div className="min-w-0 flex-1 p-2 sm:p-3 md:p-4">
-            <Header />
+          {error && <GeneralError error={error} />}
 
-            <main className="content mt-4 min-h-[calc(100vh-6rem)] w-full rounded-2xl p-3 text-[var(--color-text)] sm:p-4 md:p-6">
-              <h1 className="mb-5 text-lg font-bold sm:text-xl">
-                آمار فروش
-              </h1>
+          {loading ? (
+            <LoadingSpinner />
+          ) : (
+            <>
+              <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {[
+                  ["فروش امروز", stats.today],
+                  ["فروش این ماه", stats.month],
+                  ["فروش امسال", stats.year],
+                ].map(([title, item]) => (
+                  <div
+                    key={title}
+                    className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-sm"
+                  >
+                    <p className="mb-3 text-sm text-[var(--color-muted)]">
+                      {title}
+                    </p>
+                    <p className="text-lg font-bold text-[var(--color-primary)]">
+                      {formatPrice(item.amount)}
+                    </p>
+                    <p className="mt-2 text-xs text-[var(--color-muted)]">
+                      {item.count.toLocaleString("fa-IR")} سفارش پرداخت‌شده
+                    </p>
+                  </div>
+                ))}
+              </section>
 
-              {error && <GeneralError error={error} />}
+              <section className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-sm">
+                <div className="flex flex-col gap-3 border-b border-[var(--color-border)] p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <h2 className="font-bold">نمودار فروش</h2>
 
-              {loading ? (
-                <LoadingSpinner />
-              ) : (
-                <>
-                  <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="flex flex-wrap gap-2">
                     {[
-                      ["فروش امروز", stats.today],
-                      ["فروش این ماه", stats.month],
-                      ["فروش امسال", stats.year],
-                    ].map(([title, item]) => (
-                      <div
-                        key={title}
-                        className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-sm"
+                      ["daily", "روزانه"],
+                      ["monthly", "ماهانه"],
+                      ["yearly", "سالانه"],
+                    ].map(([value, label]) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setRange(value)}
+                        className={`rounded-lg border px-3 py-2 text-sm transition ${
+                          range === value
+                            ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
+                            : "border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-hover)]"
+                        }`}
                       >
-                        <p className="mb-3 text-sm text-[var(--color-muted)]">
-                          {title}
-                        </p>
-                        <p className="text-lg font-bold text-[var(--color-primary)]">
-                          {formatPrice(item.amount)}
-                        </p>
-                        <p className="mt-2 text-xs text-[var(--color-muted)]">
-                          {item.count.toLocaleString("fa-IR")} سفارش پرداخت‌شده
-                        </p>
-                      </div>
+                        {label}
+                      </button>
                     ))}
-                  </section>
+                  </div>
+                </div>
 
-                  <section className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-sm">
-                    <div className="flex flex-col gap-3 border-b border-[var(--color-border)] p-4 sm:flex-row sm:items-center sm:justify-between">
-                      <h2 className="font-bold">نمودار فروش</h2>
+                <div className="overflow-x-auto p-4">
+                  <div className="flex h-[270px] min-w-[700px] items-end gap-2">
+                    {chartData.map((item, index) => {
+                      const height =
+                        maxAmount > 0
+                          ? Math.max((item.amount / maxAmount) * 100, 2)
+                          : 0;
 
-                      <div className="flex flex-wrap gap-2">
-                        {[
-                          ["daily", "روزانه"],
-                          ["monthly", "ماهانه"],
-                          ["yearly", "سالانه"],
-                        ].map(([value, label]) => (
-                          <button
-                            key={value}
-                            type="button"
-                            onClick={() => setRange(value)}
-                            className={`rounded-lg border px-3 py-2 text-sm transition ${
-                              range === value
-                                ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
-                                : "border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-hover)]"
-                            }`}
-                          >
-                            {label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                      const showLabel =
+                        range !== "daily" ||
+                        index % 5 === 0 ||
+                        index === chartData.length - 1;
 
-                    <div className="overflow-x-auto p-4">
-                      <div className="flex h-[270px] min-w-[700px] items-end gap-2">
-                        {chartData.map((item, index) => {
-                          const height =
-                            maxAmount > 0
-                              ? Math.max((item.amount / maxAmount) * 100, 2)
-                              : 0;
-
-                          const showLabel =
-                            range !== "daily" ||
-                            index % 5 === 0 ||
-                            index === chartData.length - 1;
-
-                          return (
+                      return (
+                        <div
+                          key={item.key}
+                          title={`${item.label}: ${formatPrice(item.amount)}`}
+                          className="flex h-full min-w-4 flex-1 flex-col items-center justify-end gap-2"
+                        >
+                          <div className="flex h-[220px] w-full items-end">
                             <div
-                              key={item.key}
-                              title={`${item.label}: ${formatPrice(item.amount)}`}
-                              className="flex h-full min-w-4 flex-1 flex-col items-center justify-end gap-2"
-                            >
-                              <div className="flex h-[220px] w-full items-end">
-                                <div
-                                  className="w-full rounded-t-md bg-[var(--color-primary)] transition-all"
-                                  style={{ height: `${height}%` }}
-                                />
-                              </div>
-                              <span className="h-6 text-center text-[10px] text-[var(--color-muted)]">
-                                {showLabel ? item.label : ""}
-                              </span>
-                            </div>
-                          );
-                        })}
-                      </div>
+                              className="w-full rounded-t-md bg-[var(--color-primary)] transition-all"
+                              style={{ height: `${height}%` }}
+                            />
+                          </div>
 
-                      {sales.length === 0 && (
-                        <p className="mt-3 text-center text-sm text-[var(--color-muted)]">
-                          هنوز فروش پرداخت‌شده‌ای ثبت نشده است
-                        </p>
-                      )}
-                    </div>
-                  </section>
-                </>
-              )}
-            </main>
-          </div>
+                          <span className="h-6 text-center text-[10px] text-[var(--color-muted)]">
+                            {showLabel ? item.label : ""}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
 
-          <div className="md:hidden">
-            <Sidebar />
-          </div>
+                  {sales.length === 0 && (
+                    <p className="mt-3 text-center text-sm text-[var(--color-muted)]">
+                      هنوز فروش پرداخت‌شده‌ای ثبت نشده است
+                    </p>
+                  )}
+                </div>
+              </section>
+            </>
+          )}
         </div>
-      </div>
+      </main>
     </AuthWrapper>
   );
 }

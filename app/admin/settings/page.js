@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Sidebar from "@/components/ui/Sidebar";
-import Header from "@/components/ui/Header";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import GeneralError from "@/components/ui/GeneralError";
 import AuthWrapper from "@/components/auth/Auth";
@@ -88,6 +86,14 @@ export default function SiteSettingsPage() {
       });
       setLogoFile(null);
       setSuccess("تنظیمات سایت ذخیره شد");
+      window.dispatchEvent(
+        new CustomEvent("site-settings-updated", {
+          detail: {
+            siteName: data.siteName,
+            logo: data.logo,
+          },
+        }),
+      );
     } catch (err) {
       setError(err.message || "ذخیرهٔ تنظیمات ناموفق بود");
     } finally {
@@ -97,15 +103,6 @@ export default function SiteSettingsPage() {
 
   return (
     <AuthWrapper>
-      <div className="min-h-screen w-full min-w-0">
-        <div className="flex min-h-screen w-full min-w-0">
-          <div className="hidden md:block md:w-64 md:shrink-0">
-            <Sidebar />
-          </div>
-
-          <div className="min-w-0 w-full flex-1">
-            <Header />
-
             <main className="min-w-0 p-2 sm:p-3 md:p-4">
               <div className="content min-w-0 overflow-hidden rounded-xl border border-[var(--color-border)] p-0 shadow-sm">
                 <div className="border-b border-[var(--color-border)] p-3 sm:p-5">
@@ -177,7 +174,7 @@ export default function SiteSettingsPage() {
                       </div>
 
                       {success && (
-                        <p className="text-sm text-green-600">{success}</p>
+                        <p className="text-sm text-[var(--color-primary)]">{success}</p>
                       )}
 
                       <button
@@ -193,13 +190,6 @@ export default function SiteSettingsPage() {
                 </div>
               </div>
             </main>
-          </div>
-
-          <div className="md:hidden">
-            <Sidebar />
-          </div>
-        </div>
-      </div>
     </AuthWrapper>
   );
 }

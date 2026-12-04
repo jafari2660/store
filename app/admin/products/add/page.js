@@ -1,6 +1,4 @@
 "use client";
-import Header from "@/components/ui/Header";
-import Sidebar from "@/components/ui/Sidebar";
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import AuthWrapper from "@/components/auth/Auth";
@@ -206,24 +204,18 @@ const AddProduct = () => {
 
   return (
     <AuthWrapper>
-      <div className="min-h-screen w-full min-w-0 overflow-x-clip">
-        <div className="flex min-h-screen w-full min-w-0">
-          <div className="hidden shrink-0 md:block md:w-64">
-            <Sidebar />
-          </div>
-          <div className="min-w-0 flex-1">
-            <Header />
+      
             <main className="min-h-screen min-w-0 p-2 sm:p-3 md:p-4">
               <div className="mx-auto w-full max-w-5xl min-w-0 rounded-xl border border-[var(--color-border)] p-3 shadow-sm sm:p-5 md:p-6">
                 <h2 className="my-4">افزودن محصول جدید</h2>
                 {error && (
-                  <div className="mb-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                  <div className="mb-3 rounded-md border border-[var(--color-primary-light)] bg-[var(--color-hover)] p-3 text-sm text-[var(--color-primary)]">
                     {error}
                   </div>
                 )}
 
                 {formError && (
-                  <div className="mb-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
+                  <div className="mb-3 rounded-md border border-[var(--color-primary-light)] bg-[var(--color-hover)] px-3 py-2 text-sm text-[var(--color-primary)]">
                     {formError}
                   </div>
                 )}
@@ -324,7 +316,7 @@ const AddProduct = () => {
                     {tagsLoading ? (
                       <p className="text-sm">در حال دریافت برچسب‌ها...</p>
                     ) : allTags.length === 0 ? (
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-[var(--color-muted)]">
                         برچسبی ثبت نشده است. ابتدا از بخش مدیریت برچسب‌ها، برچسب
                         ایجاد کنید.
                       </p>
@@ -350,7 +342,7 @@ const AddProduct = () => {
                       </select>
                     )}
 
-                    <p className="mt-1 text-xs text-gray-500">
+                    <p className="mt-1 text-xs text-[var(--color-muted)]">
                       برای انتخاب چند برچسب، در کامپیوتر کلید Ctrl یا در مک کلید
                       Command را نگه دارید.
                     </p>
@@ -481,12 +473,6 @@ const AddProduct = () => {
                 </form>
               </div>
             </main>
-          </div>
-          <div className="md:hidden">
-            <Sidebar />
-          </div>
-        </div>
-      </div>
     </AuthWrapper>
   );
 };

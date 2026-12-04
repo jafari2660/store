@@ -18,12 +18,16 @@ export async function GET(request, { params }) {
 
     await connectToDatabase();
 
-    const product = await Product.findById(id)
-      .populate("category", "name")
-      .select(
-        "name description price discountPrice image category stock views saleStatus isActive"
-      )
-      .lean();
+    const product = await Product.findByIdAndUpdate(
+  id,
+  { $inc: { views: 1 } },
+  { new: true },
+)
+  .populate("category", "name")
+  .select(
+    "name description price discountPrice image category stock views saleStatus isActive",
+  )
+  .lean();
 
     if (!product) {
       return NextResponse.json(

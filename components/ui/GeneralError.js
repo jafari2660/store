@@ -16,7 +16,7 @@ const GeneralError = ({ error, onRetry = null }) => {
           <button
             type="button"
             onClick={onRetry}
-            className="mt-3 rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+            className="mt-3 rounded-md bg-[var(--color-primary)] hover:opacity-90 px-4 py-2 text-sm font-medium text-white transition hover:bg-[var(--color-primary)] hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
           >
             تلاش مجدد
           </button>

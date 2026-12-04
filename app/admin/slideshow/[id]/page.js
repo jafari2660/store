@@ -3,9 +3,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
-
-import Sidebar from "@/components/ui/Sidebar";
-import Header from "@/components/ui/Header";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import AuthWrapper from "@/components/auth/Auth";
 
@@ -137,47 +134,27 @@ export default function EditSlidePage() {
   if (loading) {
     return (
       <AuthWrapper>
-        <div className="min-h-screen w-full min-w-0 overflow-x-clip">
-          <div className="flex min-h-screen w-full min-w-0">
-            <div className="hidden shrink-0 md:block md:w-64">
-              <Sidebar />
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <Header />
+       
               <div className="p-6">
                 <LoadingSpinner />
               </div>
-            </div>
-          </div>
-        </div>
+            
       </AuthWrapper>
     );
   }
 
   return (
     <AuthWrapper>
-      <div className="min-h-screen w-full min-w-0 overflow-x-clip">
-        <div className="flex min-h-screen w-full min-w-0">
-
-          <div className="hidden shrink-0 md:block md:w-64">
-            <Sidebar />
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <Header />
-
+      
             <main className="p-4 md:p-6">
-              <h1 className="text-xl font-bold mb-6">
-                ویرایش اسلاید
-              </h1>
+              <h1 className="text-xl font-bold mb-6">ویرایش اسلاید</h1>
 
               <form
                 onSubmit={handleSubmit}
                 className="bg-white rounded-lg shadow p-5 max-w-3xl space-y-5"
               >
                 {error && (
-                  <div className="bg-red-100 text-red-700 p-3 rounded">
+                  <div className="bg-[var(--color-hover)] text-red-700 p-3 rounded">
                     {error}
                   </div>
                 )}
@@ -226,9 +203,7 @@ export default function EditSlidePage() {
                 </div>
 
                 <div>
-                  <label className="block mb-2 font-medium">
-                    لینک مقصد
-                  </label>
+                  <label className="block mb-2 font-medium">لینک مقصد</label>
 
                   <input
                     type="text"
@@ -241,9 +216,7 @@ export default function EditSlidePage() {
                 </div>
 
                 <div>
-                  <label className="block mb-2 font-medium">
-                    جایگاه نمایش
-                  </label>
+                  <label className="block mb-2 font-medium">جایگاه نمایش</label>
 
                   <select
                     value={position}
@@ -257,17 +230,13 @@ export default function EditSlidePage() {
                 </div>
 
                 <div>
-                  <label className="block mb-2 font-medium">
-                    ترتیب نمایش
-                  </label>
+                  <label className="block mb-2 font-medium">ترتیب نمایش</label>
 
                   <input
                     type="number"
                     min="0"
                     value={order}
-                    onChange={(event) =>
-                      setOrder(Number(event.target.value))
-                    }
+                    onChange={(event) => setOrder(Number(event.target.value))}
                     className="w-full border rounded p-3"
                   />
                 </div>
@@ -277,14 +246,10 @@ export default function EditSlidePage() {
                     id="isActive"
                     type="checkbox"
                     checked={isActive}
-                    onChange={(event) =>
-                      setIsActive(event.target.checked)
-                    }
+                    onChange={(event) => setIsActive(event.target.checked)}
                   />
 
-                  <label htmlFor="isActive">
-                    اسلاید فعال باشد
-                  </label>
+                  <label htmlFor="isActive">اسلاید فعال باشد</label>
                 </div>
 
                 <div className="flex flex-wrap gap-3">
@@ -306,9 +271,6 @@ export default function EditSlidePage() {
                 </div>
               </form>
             </main>
-          </div>
-        </div>
-      </div>
     </AuthWrapper>
   );
 }

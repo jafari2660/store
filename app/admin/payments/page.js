@@ -1,8 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Sidebar from "@/components/ui/Sidebar";
-import Header from "@/components/ui/Header";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import GeneralError from "@/components/ui/GeneralError";
 import AuthWrapper from "@/components/auth/Auth";
@@ -62,14 +60,7 @@ export default function PaymentsPage() {
 
   return (
     <AuthWrapper>
-      <div className="min-h-screen w-full min-w-0">
-        <div className="flex min-h-screen w-full min-w-0">
-          <div className="hidden md:block md:w-64 md:shrink-0">
-            <Sidebar />
-          </div>
-
-          <div className="min-w-0 w-full flex-1">
-            <Header />
+     
 
             <main className="min-w-0 p-2 sm:p-3 md:p-4">
               <div className="content min-w-0 overflow-hidden rounded-xl border border-[var(--color-border)] p-0 shadow-sm">
@@ -166,9 +157,7 @@ export default function PaymentsPage() {
                 )}
               </div>
             </main>
-          </div>
-        </div>
-      </div>
+   
     </AuthWrapper>
   );
 }

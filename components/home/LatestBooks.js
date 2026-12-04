@@ -88,10 +88,7 @@ const LatestBooks = () => {
 
   if (loading || products.length === 0) return null;
 
-  const latestProducts = products.map((product) => ({
-    ...product,
-    price: formatPrice(product.price),
-  }));
+  const latestProducts = products;
 
   return (
     <section className="mb-4 w-full px-3" dir="rtl">

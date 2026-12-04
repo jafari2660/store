@@ -45,13 +45,69 @@ const UserSchema = new mongoose.Schema(
       min: 0,
     },
 
-    favorites: [
-  {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Product",
-  },
-],
+    walletLedgerVersion: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
 
+    favorites: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Product",
+      },
+    ],
+
+    addresses: [
+      {
+        title: {
+          type: String,
+          required: true,
+          trim: true,
+        },
+
+        recipientName: {
+          type: String,
+          required: true,
+          trim: true,
+        },
+
+        recipientPhone: {
+          type: String,
+          required: true,
+          trim: true,
+        },
+
+        province: {
+          type: String,
+          required: true,
+          trim: true,
+        },
+
+        city: {
+          type: String,
+          required: true,
+          trim: true,
+        },
+
+        fullAddress: {
+          type: String,
+          required: true,
+          trim: true,
+        },
+
+        postalCode: {
+          type: String,
+          required: true,
+          trim: true,
+        },
+
+        isDefault: {
+          type: Boolean,
+          default: false,
+        },
+      },
+    ],
   },
   {
     timestamps: true,

@@ -17,6 +17,7 @@ import {
   FaCog,
   FaCreditCard,
   FaQuestionCircle,
+  FaTicketAlt,
 } from "react-icons/fa";
 
 const Sidebar = () => {
@@ -48,11 +49,10 @@ const Sidebar = () => {
       )}
 
       <aside
-        className={`sidebar fixed right-0 top-0 z-50 flex h-screen w-64 flex-col transition-transform duration-300
-          ${isOpen ? "translate-x-0" : "translate-x-full"}
-          md:translate-x-0`}
+        className={`sidebar fixed inset-y-0 right-0 z-50 flex h-dvh w-64 flex-col overflow-y-auto rounded-none transition-transform duration-300
+  ${isOpen ? "translate-x-0" : "translate-x-full"} md:translate-x-0`}
       >
-        <nav className="flex flex-col gap-2">
+        <nav className="flex flex-col gap-2 mt-2">
           <Link
             onClick={closeSidebar}
             className="flex items-center gap-2"
@@ -60,24 +60,6 @@ const Sidebar = () => {
           >
             <FaHome />
             داشبورد
-          </Link>
-
-          <Link
-            onClick={closeSidebar}
-            className="flex items-center gap-2"
-            href="/admin/categories"
-          >
-            <FaLayerGroup />
-            مدیریت دسته بندی ها
-          </Link>
-
-          <Link
-            onClick={closeSidebar}
-            className="flex items-center gap-2"
-            href="/admin/tags"
-          >
-            <FaTags />
-            مدیریت برچسب ها
           </Link>
 
           <Link
@@ -101,6 +83,24 @@ const Sidebar = () => {
           <Link
             onClick={closeSidebar}
             className="flex items-center gap-2"
+            href="/admin/categories"
+          >
+            <FaLayerGroup />
+            مدیریت دسته بندی ها
+          </Link>
+
+          <Link
+            onClick={closeSidebar}
+            className="flex items-center gap-2"
+            href="/admin/tags"
+          >
+            <FaTags />
+            مدیریت برچسب ها
+          </Link>
+
+          <Link
+            onClick={closeSidebar}
+            className="flex items-center gap-2"
             href="/admin/discountCodes"
           >
             <FaPercent />
@@ -110,28 +110,10 @@ const Sidebar = () => {
           <Link
             onClick={closeSidebar}
             className="flex items-center gap-2"
-            href="/admin/users"
-          >
-            <FaUser />
-            مدیریت کاربران
-          </Link>
-
-          <Link
-            onClick={closeSidebar}
-            className="flex items-center gap-2"
             href="/admin/comments"
           >
             <FaComments />
-            مدیریت نظرات
-          </Link>
-
-          <Link
-            onClick={closeSidebar}
-            className="flex items-center gap-2"
-            href="/admin/slideshow"
-          >
-            <FaImages />
-            مدیریت اسلایدشو
+            مدیریت نظرات محصول
           </Link>
 
           <Link
@@ -158,8 +140,18 @@ const Sidebar = () => {
             href="/admin/payments"
           >
             <FaCreditCard />
-            مدیریت پرداخت‌ها
+            مدیریت پرداخت‌های سایت
           </Link>
+
+          <Link
+            onClick={closeSidebar}
+            className="flex items-center gap-2"
+            href="/admin/tickets"
+          >
+            <FaTicketAlt />
+            مدیریت تیکت‌های پشتیبانی
+          </Link>
+
           <Link
             onClick={closeSidebar}
             className="flex items-center gap-2"
@@ -167,6 +159,24 @@ const Sidebar = () => {
           >
             <FaQuestionCircle />
             مدیریت سوالات متداول
+          </Link>
+
+          <Link
+            onClick={closeSidebar}
+            className="flex items-center gap-2"
+            href="/admin/slideshow"
+          >
+            <FaImages />
+            مدیریت بنرها
+          </Link>
+
+          <Link
+            onClick={closeSidebar}
+            className="flex items-center gap-2"
+            href="/admin/users"
+          >
+            <FaUser />
+            مدیریت کاربران
           </Link>
         </nav>
       </aside>

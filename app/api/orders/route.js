@@ -9,7 +9,7 @@ export async function GET(req) {
   try {
     await connectToDatabase();
 
-    const session = await getServerSession({ req, ...authOptions });
+    const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
       return NextResponse.json(

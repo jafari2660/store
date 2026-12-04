@@ -4,9 +4,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-
-import Sidebar from "@/components/ui/Sidebar";
-import Header from "@/components/ui/Header";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import AuthWrapper from "@/components/auth/Auth";
 
@@ -95,24 +92,13 @@ export default function SlideshowPage() {
 
   return (
     <AuthWrapper>
-      <div className="min-h-screen w-full min-w-0 overflow-x-clip">
-        <div className="flex min-h-screen w-full min-w-0">
-
-        
-          <div className="hidden shrink-0 md:block md:w-64">
-            <Sidebar />
-          </div>
-
-         
-          <div className="min-w-0 flex-1">
-            <Header />
 
             <main className="p-4 md:p-6">
 
               
               <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
                 <h1 className="text-xl font-bold">
-                  مدیریت اسلایدشو
+                  مدیریت بنرها
                 </h1>
 
                 <Link
@@ -128,7 +114,7 @@ export default function SlideshowPage() {
               {loading ? (
                 <LoadingSpinner />
               ) : error ? (
-                <div className="bg-red-100 text-red-700 p-4 rounded-lg">
+                <div className="bg-[var(--color-hover)] text-red-700 p-4 rounded-lg">
                   {error}
 
                   <button
@@ -143,7 +129,7 @@ export default function SlideshowPage() {
 
                   <table className="w-full text-sm text-right">
                     <thead>
-                      <tr className="bg-gray-100">
+                      <tr className="bg-[var(--color-background)]">
                         <th className="table-header-cell">تصویر</th>
                         <th className="table-header-cell">لینک مقصد</th>
                         <th className="table-header-cell">جایگاه</th>
@@ -158,7 +144,7 @@ export default function SlideshowPage() {
                         <tr>
                           <td
                             colSpan={6}
-                            className="text-center py-8 text-gray-500"
+                            className="text-center py-8 text-[var(--color-muted)]"
                           >
                             هنوز اسلایدی ثبت نشده است.
                           </td>
@@ -201,8 +187,8 @@ export default function SlideshowPage() {
                               <span
                                 className={
                                   slide.isActive
-                                    ? "text-green-600"
-                                    : "text-red-600"
+                                    ? "text-[var(--color-primary)]"
+                                    : "text-[var(--color-primary)]"
                                 }
                               >
                                 {slide.isActive ? "فعال" : "غیرفعال"}
@@ -244,9 +230,6 @@ export default function SlideshowPage() {
               )}
 
             </main>
-          </div>
-        </div>
-      </div>
     </AuthWrapper>
   );
 }

@@ -44,19 +44,19 @@ const AddToCartButton = ({ productId }) => {
         type="button"
         onClick={handleAddToCart}
         disabled={loading}
-        className="block w-full rounded-lg bg-red-600 px-4 py-3 font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="block w-full rounded-lg bg-[var(--color-primary)] px-4 py-3 font-semibold text-white transition hover:bg-[var(--color-primary)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading ? "در حال افزودن..." : "افزودن به سبد خرید"}
       </button>
 
       {success && (
-        <p className="mt-3 text-sm text-green-600">
+        <p className="mt-3 text-sm text-[var(--color-primary)]">
           {success}
         </p>
       )}
 
       {localError && (
-        <p className="mt-3 text-sm text-red-600">
+        <p className="mt-3 text-sm text-[var(--color-primary)]">
           {localError}
         </p>
       )}

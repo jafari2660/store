@@ -12,8 +12,8 @@ import {
   FaChevronDown,
   FaBookOpen,
   FaUserShield,
-  AiOutlineLogout
 } from "react-icons/fa";
+
 import { AiOutlineLogout } from "react-icons/ai";
 import { useCart } from "@/app/context/ContextCart";
 import { signOut, useSession } from "next-auth/react";
@@ -29,7 +29,7 @@ export default function Header() {
   const categoryMenuRef = useRef(null);
   const accountMenuRef = useRef(null);
   const { cart } = useCart();
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
 
   const totalItems = cart?.items?.length || 0;
 
@@ -212,67 +212,121 @@ export default function Header() {
           </Link>
 
           {/* حساب کاربری */}
-          <div className="relative" ref={accountMenuRef}>
-            <button
-              type="button"
-              onClick={() => setAccountMenuOpen((open) => !open)}
-              aria-expanded={accountMenuOpen}
-              aria-label="حساب کاربری"
-              className="text-[var(--color-text)] transition hover:text-[var(--color-primary)]"
-            >
-              <FaUser className="text-lg" />
-            </button>
+          {/* حساب کاربری */}
+          {status === "loading" ? (
+            <span
+              aria-label="در حال بررسی حساب کاربری"
+              className="h-9 w-20 animate-pulse rounded-full bg-[var(--color-border)]"
+            />
+          ) : session?.user ? (
+            <div className="relative" ref={accountMenuRef}>
+              <button
+                type="button"
+                onClick={() => setAccountMenuOpen((open) => !open)}
+                aria-expanded={accountMenuOpen}
+                aria-label="حساب کاربری"
+                className="text-[var(--color-text)] transition hover:text-[var(--color-primary)]"
+              >
+                <FaUser className="text-lg" />
+              </button>
 
-            {accountMenuOpen && (
-              <div className="absolute left-0 top-full z-50 mt-3 w-56 overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-2 shadow-lg">
-                <Link
-                  href="/account"
-                  onClick={() => setAccountMenuOpen(false)}
-                  className="flex items-center rounded-lg px-3 py-3 text-sm text-[var(--color-text)] transition hover:bg-[var(--color-bg)] hover:text-[var(--color-primary)]"
-                >
-                  پروفایل من
-                </Link>
-
-                <Link
-                  href="/my-orders"
-                  onClick={() => setAccountMenuOpen(false)}
-                  className="flex items-center rounded-lg px-3 py-3 text-sm text-[var(--color-text)] transition hover:bg-[var(--color-bg)] hover:text-[var(--color-primary)]"
-                >
-                  سفارش‌های من
-                </Link>
-
-                <Link
-                  href="/favorites"
-                  onClick={() => setAccountMenuOpen(false)}
-                  className="flex items-center rounded-lg px-3 py-3 text-sm text-[var(--color-text)] transition hover:bg-[var(--color-bg)] hover:text-[var(--color-primary)]"
-                >
-                  علاقه‌مندی‌ها
-                </Link>
-
-                {session?.user?.role === "ADMIN" && (
+              {accountMenuOpen && (
+                <div className="absolute left-0 top-full z-50 mt-3 w-56 overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-2 shadow-lg">
                   <Link
-                    href="/admin"
+                    href="/account"
                     onClick={() => setAccountMenuOpen(false)}
-                    className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm text-[var(--color-text)] transition hover:bg-[var(--color-hover)] hover:text-[var(--color-primary)]"
+                    className="block rounded-lg px-3 py-3 text-sm text-[var(--color-text)] hover:bg-[var(--color-bg)]"
                   >
-                    <FaUserShield />
-                    ورود به پنل ادمین
+                    داشبورد من
                   </Link>
-                )}
 
-                <div className="my-2 border-t border-[var(--color-border)]" />
+                  <Link
+                    href="/my-profile"
+                    onClick={() => setAccountMenuOpen(false)}
+                    className="block rounded-lg px-3 py-3 text-sm text-[var(--color-text)] hover:bg-[var(--color-bg)]"
+                  >
+                    ویرایش پروفایل
+                  </Link>
 
-                <button
-                  type="button"
-                  onClick={() => signOut({ callbackUrl: "/auth/login" })}
-                  className="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-right text-sm text-[var(--color-text)] transition hover:bg-[var(--color-hover)] hover:text-[var(--color-primary)]"
-                >
-                  <AiOutlineLogout size={18} />
-                  <span>خروج</span>
-                </button>
-              </div>
-            )}
-          </div>
+                  <Link
+                    href="/my-orders"
+                    onClick={() => setAccountMenuOpen(false)}
+                    className="block rounded-lg px-3 py-3 text-sm text-[var(--color-text)] hover:bg-[var(--color-bg)]"
+                  >
+                    سفارش‌های من
+                  </Link>
+
+                  <Link
+                    href="/my-tickets"
+                    onClick={() => setAccountMenuOpen(false)}
+                    className="block rounded-lg px-3 py-3 text-sm text-[var(--color-text)] hover:bg-[var(--color-bg)]"
+                  >
+                    تیکت‌های پشتیبانی
+                  </Link>
+
+                  <Link
+                    href="/my-addresses"
+                    onClick={() => setAccountMenuOpen(false)}
+                    className="block rounded-lg px-3 py-3 text-sm text-[var(--color-text)] hover:bg-[var(--color-bg)]"
+                  >
+                    نشانی‌های من
+                  </Link>
+
+                  <Link
+                    href="/change-password"
+                    onClick={() => setAccountMenuOpen(false)}
+                    className="block rounded-lg px-3 py-3 text-sm text-[var(--color-text)] hover:bg-[var(--color-bg)]"
+                  >
+                    تغییر رمز عبور
+                  </Link>
+
+                  <Link
+                    href="/my-wallet"
+                    onClick={() => setAccountMenuOpen(false)}
+                    className="block rounded-lg px-3 py-3 text-sm text-[var(--color-text)] hover:bg-[var(--color-bg)]"
+                  >
+                    کیف پول
+                  </Link>
+
+                  {session.user.role === "ADMIN" && (
+                    <Link
+                      href="/admin"
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="block rounded-lg px-3 py-3 text-sm text-[var(--color-text)] hover:bg-[var(--color-bg)]"
+                    >
+                      پنل مدیریت
+                    </Link>
+                  )}
+
+                  <div className="my-2 border-t border-[var(--color-border)]" />
+
+                  <button
+                    type="button"
+                    onClick={() => signOut({ callbackUrl: "/auth/login" })}
+                    className="w-full rounded-lg px-3 py-3 text-right text-sm text-[var(--color-text)] hover:bg-[var(--color-bg)]"
+                  >
+                    خروج از حساب
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <Link
+                href="/auth/login"
+                className="rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-medium text-[var(--color-text)] hover:text-[var(--color-primary)]"
+              >
+                ورود
+              </Link>
+
+              <Link
+                href="/auth/register"
+                className="rounded-full bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+              >
+                ثبت‌نام
+              </Link>
+            </div>
+          )}
 
           {/* سبد خرید */}
           <Link
